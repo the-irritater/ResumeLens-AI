@@ -3,9 +3,15 @@ import {createHash} from 'node:crypto'
 const txt=f=>read(f,'utf8')
 const pdf='node_modules/pdfjs-dist/'
 const blob=f=>"URL.createObjectURL(new Blob([Uint8Array.from(atob('"+read(pdf+'build/'+f+'.min.mjs').toString('base64')+"'),c=>c.charCodeAt(0))],{type:'text/javascript'}))"
-const source=[txt('node_modules/fflate/umd/index.js'), 'const pdfSource='+blob('pdf')+',workerSource='+blob('pdf.worker'),txt('web/matcher.mjs').replace('export function','function'),txt('web/evidence.mjs').replace('export function','function'),txt('web/review.mjs').replaceAll('export function','function'),txt('web/history.mjs').replaceAll('export function','function'),txt('web/app.js'),txt('web/dashboard.js')].join(';\n')
-const licences=[txt(pdf+'LICENSE'),txt('node_modules/fflate/LICENSE')].join('\n')
+const url=process.env.RL_SUPABASE_URL,key=process.env.RL_PUBLISHABLE_KEY
+const origin='https://resumelens-ai-gj03.onrender.com'
+const enabled=process.env.RL_ACCOUNTS==='enabled'
+if(enabled&&(!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url||'')||!/^sb_publishable_[a-zA-Z0-9_-]{20,}$/.test(key||'')))throw Error('Expected HTTPS Supabase project URL and a publishable key only')
+const config=enabled?{url,key,origin}:null
+const modules=['matcher.mjs','evidence.mjs','review.mjs','history.mjs','app.js',enabled?'accounts.js':'dashboard.js']
+const source=['',txt('node_modules/fflate/umd/index.js'),enabled?txt('node_modules/@supabase/supabase-js/dist/umd/supabase.js'):'','const pdfSource='+blob('pdf')+',workerSource='+blob('pdf.worker'),...modules.map(f=>txt('web/'+f).replaceAll('export function','function')),enabled?'startDashboard('+JSON.stringify(config)+')':'',''].join('\n;\n').replace(/\r\n?/g,'\n')
+if(/<\/script/i.test(source))throw Error('Unexpected script boundary')
+const hash=createHash('sha256').update(source).digest('base64')
+const licences=[txt(pdf+'LICENSE'),txt('node_modules/fflate/LICENSE'),enabled?txt('node_modules/@supabase/supabase-js/LICENSE'):''].join('\n')
 mkdirSync('dist',{recursive:true})
-const script=('\n'+source+'\n').replace(/\r\n?/g,'\n')
-const hash=createHash('sha256').update(script).digest('base64')
-write('dist/index.html',txt('web/page.html').replace('__APP_HASH__',"'sha256-"+hash+"'").replace('<!--scripts-->',()=>'<script>'+script+'</script>\n<!--'+licences.replaceAll('--','- -')+'-->'))
+write('dist/index.html',txt(enabled?'web/accounts.html':'web/page.html').replace('__APP_HASH__',"'sha256-"+hash+"'").replace('__DB_URL__',enabled?url:'').replace('<!--scripts-->',()=>'<script>'+source+'</script>\n<!--'+licences.replaceAll('--','- -')+'-->'))

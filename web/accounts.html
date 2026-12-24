@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src __APP_HASH__ blob:; worker-src blob:; connect-src blob: __DB_URL__; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>ResumeLens • Skill check</title>
+<meta name="description" content="Check your resume against a job description. Review matched skills and gaps in your browser without signing up.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102c30;--teal:#007b69;--muted:#536b71;--line:#d8e4e4}
+body{margin:0;color:var(--ink);font:16px/1.5 'Inter','Segoe UI',Arial,sans-serif;background:#f7faf9}
+button,a,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{font-size:14px;font-weight:600;background:none;border:0;padding:0}
+a{text-decoration:none}
+button:hover,a:hover,select:hover{color:var(--teal)}
+:focus-visible{outline:3px solid #27b59e;outline-offset:3px}
+svg{vertical-align:middle;flex:none}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+header{background:#fff;border-bottom:1px solid var(--line)}
+nav,.row,.pair,.links,.brand,.actions,#run,.privacy,.summary,.meta{display:flex;align-items:center;gap:10px}
+nav,.row,.meta{justify-content:space-between}
+nav{max-width:1200px;padding:0 5%;margin:auto;height:76px}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1px;gap:0}
+.brand span{color:var(--teal)}
+.brand svg{margin-right:9px}
+.links{gap:32px;color:var(--muted);font-size:14px;font-weight:600}
+.links a:first-child{color:var(--teal)}
+.privacy{font-size:13px;color:#086955;gap:7px}
+main{position:relative;isolation:isolate;background:linear-gradient(#e8f8f4,transparent 620px)}
+#waves{position:absolute;top:0;left:0;width:100%;height:480px;z-index:-1;pointer-events:none}
+.wrap{width:min(1032px,92%);margin:auto}
+.hero{text-align:center;padding:54px 0 34px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(38px,4.8vw,64px);line-height:1.1;letter-spacing:-.055em}
+em{font-style:normal;color:var(--teal)}
+p{color:var(--muted)}
+.hero p{font-size:18px;margin:15px auto 0;max-width:650px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.card,#report{background:white;border:1px solid var(--line);border-radius:20px;padding:24px;min-width:0;box-shadow:0 12px 38px #203e3b09,0 2px 5px #203e3b04}
+h2{font-size:20px;letter-spacing:-.65px}
+.pair .icon{color:var(--teal);width:23px;height:23px}
+.row{min-height:34px}
+.link,select{color:var(--teal);font-size:13px}
+.link{display:inline-flex;align-items:center;gap:5px}
+select{max-width:145px;min-width:0;text-align:right}
+textarea,#drop{width:100%;height:208px;border:1px solid var(--line);background:#fbfcfc;margin:18px 0 11px;border-radius:13px}
+textarea{resize:none;font-family:inherit;font-size:15px;line-height:1.65;color:inherit;padding:16px;display:block}
+textarea::placeholder{color:#72848a}
+#drop{display:grid;align-content:center;justify-items:center;gap:6px;border:1.5px dashed #82bfb3;background:#f6fcfa;cursor:pointer;text-align:center}
+#drop:hover,#drop.over{background:#e4faf3;border-color:#008873}
+#pick{background:white;border:1px solid #acd4ca;color:var(--teal);border-radius:9px;padding:8px 20px;margin-top:7px;box-shadow:0 2px 4px #00261f09}
+#pick:hover{background:#e9f9f3}
+.meta,small{font-size:13px;color:var(--muted)}
+.meta{min-height:20px}
+#cvcount,#status{overflow-wrap:anywhere}
+.actions{justify-content:center;gap:22px;margin:26px 0 14px;flex-wrap:wrap}
+#run{color:#fff;background:#007968;padding:16px 40px;justify-content:center;font-size:17px;gap:18px;border-radius:13px;box-shadow:0 5px 14px #00796824}
+#run:hover{background:#005e51}
+#run:disabled{opacity:.55}
+#demo,#reset,#print{display:inline-flex;align-items:center;gap:7px}
+#demo,#print{color:var(--teal)}
+#reset{color:var(--muted)}
+#status{color:#9c391d;text-align:center}
+.note{text-align:center;font-size:13px;padding:4px 0 25px}
+#report{scroll-margin:18px;margin:8px auto 28px}
+.summary{gap:24px;margin:26px 0}
+.ring{position:relative;width:136px;height:136px;flex:none}
+.ring svg{width:100%;transform:rotate(-90deg)}
+#arc{stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .85s ease-out}
+#score{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;letter-spacing:-1.5px}
+h3{font-size:18px;letter-spacing:-.4px;margin-bottom:6px}
+details{border-bottom:1px solid var(--line);padding:14px 0;color:var(--muted);overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+#found summary{color:#006a55}#missing summary{color:#985015}
+.info{padding:42px 0;border-top:1px solid var(--line);margin-top:30px}
+.info h2{font-size:27px;margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.steps b{display:block;color:var(--teal);margin-bottom:9px}
+footer{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:790px){.links{display:none}select{width:112px}.pair{gap:6px}.grid,.steps{grid-template-columns:1fr}.hero{padding:32px 4px 24px}.hero p{font-size:16px}.card,#report{padding:17px}nav{height:64px}.brand{font-size:20px}.privacy{font-size:12px}.grid{gap:14px}textarea,#drop{height:166px;margin:12px 0 8px}.actions{margin-top:16px;gap:14px}#run{width:100%;order:-1}.row{flex-wrap:wrap}h2{font-size:18px}.summary{align-items:flex-start;flex-direction:column;gap:10px}.ring{align-self:center}.info{padding:25px 0}.steps{gap:18px}.meta,small{font-size:12px}#waves{opacity:.5}}
+@media(prefers-reduced-motion:reduce){#arc{transition:none}}
+@media print{header,.hero,.inputs,.actions,button,#status,.note,.info,footer,#waves,#print{display:none!important}#report{box-shadow:none;border:none}body,main{background:white}.grid{grid-template-columns:1fr 1fr}details{break-inside:avoid}}
+#coach{margin:16px 0 26px;padding:20px;background:#f1f9f7;border:1px solid #cfe8e1;border-radius:16px}
+#coach .badge{font-size:11px;letter-spacing:1.25px;font-weight:700;color:#006655;text-transform:uppercase}
+#coach h3{margin:5px 0}
+#coach article{margin-top:14px;padding:15px 16px;border-radius:12px;background:white;border:1px solid #dce9e7;overflow-wrap:anywhere;break-inside:avoid}
+#coach blockquote{margin:9px 0 12px;border-left:3px solid #69bcae;padding-left:12px;color:#375359;font-size:15px}
+#coach p{font-size:15px}
+#coach .question{color:#0b6356;font-weight:600}
+@media(max-width:550px){#coach{padding:12px}#coach article{padding:12px}}
+#evaluation,#editor{margin:26px 0;border-top:1px solid var(--line);padding-top:22px}
+#evaluation p,#editor p,.check p{font-size:14px;margin:6px 0 14px;overflow-wrap:anywhere}
+.check{border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0;break-inside:avoid}
+#checks{margin:15px 0}
+.check b{font-size:13px;color:#526870}
+.check h3{margin:4px 0;color:#056954}
+.check .warn{color:#934915}
+.track{height:7px;border-radius:10px;background:#e4eeeb;margin:8px 0;overflow:hidden}
+.track div{background:#128677;height:100%}
+#groups{margin:14px 0 22px;gap:12px}
+#groups small{display:block;overflow-wrap:anywhere}
+#months{font:inherit;width:100px;padding:8px;border:1px solid #91b4ac;border-radius:8px}
+#editor button{padding:10px 14px;border-radius:9px;border:1px solid #aacfc4;color:#006753;background:white}
+#editor button:disabled{opacity:.45}
+#editor .row{flex-wrap:wrap;justify-content:flex-start}
+#draft{height:245px;resize:vertical}
+#writerStatus{display:block;margin-top:10px}
+@media print{#editor,.adjust{display:none!important}#evaluation{break-before:auto}.check{break-inside:avoid}.summary{break-inside:avoid}}
+#report>.row{flex-wrap:wrap}#copyReport{color:var(--teal)}#report details p{margin-top:8px}@media print{#copyNote,#copyText{display:none}}
+#openHistory,#saveScore,#login{color:white;background:#007968;border-radius:10px;padding:10px 15px}
+#dashboard{color:var(--ink);background:white;border:none;border-radius:20px;width:min(540px,94vw);padding:26px;max-height:85vh;box-shadow:0 24px 80px #002c3040}
+#dashboard::backdrop{background:#092e346b}
+#dashboard p,#historyNote{font-size:14px;margin:14px 0;display:block}
+#dashboard .row{flex-wrap:wrap}
+#stats{background:#eaf8f4;padding:17px;border-radius:12px;color:#006552;font-weight:650;margin:16px 0}
+.historyRow{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.historyRow strong{font-size:19px}
+.historyRow .link{color:#9a3523}
+@media(max-width:900px){.privacy{display:none}}
+@media(max-width:450px){#dashboard{padding:17px}.historyRow{grid-template-columns:1fr 1fr auto}.historyRow small{grid-row:2;grid-column:1/4}}
+@media print{#dashboard,#saveScore,#openHistory{display:none!important}}
+</style>
+<header><nav><a href="#checker" class="brand"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#007968"/><g fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="8.5"/><path d="M22 22l6 6M12 16l3 3 5-6"/></g></svg>Resume<span>Lens</span></a><div class="links"><a href="#checker">Skill checker</a><a href="#how">How it works</a><a href="#faq">FAQs</a></div><span class="privacy"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-5"/></svg>CV stays local</span><button id="openHistory">Dashboard</button></nav></header>
+<dialog id="dashboard" aria-labelledby="dashboardTitle">
+<div class="row"><h2 id="dashboardTitle">Score history</h2><button id="closeHistory" class="link">Close ×</button></div>
+<div class="row"><strong id="profile">Guest session</strong><button id="login" hidden>Sign in with Google</button><button class="link" id="logout" hidden>Sign out</button></div>
+<p id="privacyNote"></p>
+<div id="stats"></div>
+<button class="link" id="clearScores" hidden>Clear history</button><button class="link" id="refreshHistory" hidden>Refresh history</button>
+<small id="historyNote" role="status"></small><div id="savedRows"></div>
+<p>Different jobs have different requirements. Compare scores for the same job. Scores do not predict hiring decisions.</p>
+</dialog>
+<main id="checker"><svg id="waves" viewBox="0 0 1440 480" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="wrap"><div class="hero"><h1>See how your resume <em>fits.</em></h1><p>Compare your skills with a job description and see what to highlight.</p></div>
+<div class="grid inputs"><section class="card">
+<div class="row"><h2 class="pair"><svg class="icon" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5"/></svg><label for="cv">Your resume</label></h2><button id="toggle" class="link">Paste text</button></div>
+<input type="file" id="file" accept=".pdf,.txt,.docx" hidden>
+<div id="drop"><svg width="70" height="60" viewBox="0 0 70 60" aria-hidden="true"><rect x="13" y="7" width="35" height="44" rx="6" fill="#baeadc" transform="rotate(-14 30 30)"/><rect x="22" y="4" width="34" height="45" rx="6" fill="white" stroke="#007968" stroke-width="1.7"/><path d="M29 15h18M29 21h18M29 27h10" stroke="#58ab9b" stroke-width="2.5" stroke-linecap="round"/><circle cx="49" cy="43" r="14" fill="#007968"/><path d="M49 50V36m-6 6 6-6 6 6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Drop your resume here</b><button id="pick">Choose file</button></div>
+<textarea hidden id="cv" placeholder="Paste your resume text here…" spellcheck="false" autocomplete="off"></textarea>
+<div class="meta"><span id="cvcount"></span><span>5 MB max</span></div></section>
+<section class="card"><div class="row"><h2 class="pair"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12q9 5 18 0M12 13v3"/></svg><label for="jd">Job description</label></h2><select id="role" aria-label="Load sample job"><option value="">Sample jobs</option><option>Data Analyst</option><option>BI Analyst</option><option>Data Science Intern</option></select></div>
+<textarea id="jd" placeholder="Paste the job description here, including responsibilities and required skills…" spellcheck="false" autocomplete="off"></textarea>
+<div class="meta"><span id="jdcount"></span><button class="link" id="clearJD">Clear</button></div></section></div>
+<div class="actions"><button id="demo"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9zM20 2v5m-2.5-2.5h5"/></svg>Load example</button><button id="run">Compare skills <span>→</span></button><button id="reset">↺ &nbsp; Clear all</button></div>
+<div id="status" role="alert"></div><p class="note">Your CV stays in this browser. Unsaved work clears after 15 minutes of inactivity.</p>
+<section id="report" hidden><div class="row"><h2>Keyword coverage</h2><button id="saveScore" hidden>Save score in tab</button><button id="copyReport">Copy report</button><button id="print">Print / Save PDF</button></div>
+<small role="status" id="copyNote"></small><textarea id="copyText" hidden readonly aria-label="Report text"></textarea><div class="summary"><div class="ring"><svg viewBox="0 0 120 120" fill="none" stroke-width="10"><circle cx="60" cy="60" r="53" stroke="#e8f2f1"/><circle id="arc" cx="60" cy="60" r="53" stroke="#007968" pathLength="100" stroke-linecap="round"/></svg><strong id="score"></strong></div><div><h3 id="total"></h3><p id="tip"></p></div></div>
+<section id="evaluation">
+<h2>ATS keyword breakdown</h2><p>Each detected term counts once. Power BI / Tableau counts as one choice. Advanced Excel requires explicit wording. Check soft skills against project examples. This is a keyword check, not an employer’s ATS rating.</p>
+<div class="grid" id="groups"></div>
+<h2>Eligibility review</h2>
+<p id="decision" aria-live="polite"></p>
+<div id="checks" class="grid"></div>
+<div class="adjust"><label for="months">Relevant work experience in months &nbsp;</label><input id="months" type="number" min="0" max="720" step="1" placeholder="e.g. 6"><p>Optional. Count internships only if the employer accepts them. Confirm subjects, dates, location and other requirements yourself.</p></div>
+</section><section id="coach" aria-label="Resume improvement suggestions"></section><div class="grid"><div id="found"></div><div id="missing"></div></div><br><small>Open a skill to inspect its context. Each detected term counts once, including optional skills. This score cannot predict shortlisting.</small>
+<section id="editor"><h2>Tailor your resume</h2>
+<p>Review these suggested sections before using them. The local editor ranks relevant CV lines and simplifies wording. Check all facts and keep each bullet under its original role.</p>
+<div class="row"><button id="short">Tailored sections</button><button id="full">Edit full resume</button><button id="ai" hidden>Rewrite draft with on-device AI</button></div>
+<label for="draft" class="label" id="draftLabel">Suggested sections</label><textarea id="draft" spellcheck="false" autocomplete="off"></textarea>
+<div class="row"><button id="copy">Copy draft</button><button id="save">Download TXT</button></div>
+<small id="writerStatus" role="status"></small></section></section>
+<section class="info" id="how"><h2>How it works</h2><div class="steps"><div><b>01 &nbsp; Add your resume</b><p>Upload a text-based PDF, DOCX or TXT file. Review the extracted text before comparing.</p></div><div><b>02 &nbsp; Add a job post</b><p>Paste the requirements and responsibilities. You can also try a sample role.</p></div><div><b>03 &nbsp; Check the evidence</b><p>Open each term to see where it appeared. Add a project example only if you used that skill.</p></div></div></section>
+<section class="info" id="faq"><h2>Frequently asked questions</h2>
+<details><summary>Does ResumeLens store my CV?</summary>Files are read locally. The checker does not send your resume to a server. Use Clear all after reviewing. Sign out on shared devices. Downloads, prints and clipboard copies remain on your device. Account scores are deleted separately in Dashboard.</details>
+<details><summary>How is coverage calculated?</summary>We divide the number of matched terms by the number of distinct terms detected in the job post. This English keyword checker uses a limited vocabulary and common aliases. It can miss context, experience and education requirements.</details>
+<details><summary>How do related skill suggestions work?</summary>A small model compares your wording with 36 example phrases for 12 analytics skills using weighted word similarity. It may miss a paraphrase or misinterpret a mention. Suggestions never increase your keyword coverage. Review the evidence before editing your CV.</details>
+<details><summary>How does the resume editor work?</summary>The default editor uses local evidence ranking and wording rules. It does not change your uploaded file. The optional AI button appears only if your browser already provides an available local language model. Review generated text for omissions and errors. The PDF contains the analysis, while the text download contains your current draft.</details>
+<details><summary>Why did my file fail to load?</summary>Choose a file under 5 MB. PDFs must contain selectable text and have at most 15 pages. For scanned or complex layouts, paste text instead.</details></section>
+<footer>ResumeLens &nbsp; / &nbsp; Skill checker v4.4</footer></div></main>
+<!--scripts-->
+</html>
