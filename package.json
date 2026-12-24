@@ -1,0 +1,1 @@
+{"name":"resumelens-ai","private":true,"version":"0.1.0","scripts":{"build":"node build.mjs","test":"node --test tests/*.test.mjs"},"dependencies":{"fflate":"0.8.2","pdfjs-dist":"4.10.38"}}

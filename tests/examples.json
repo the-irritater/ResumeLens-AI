@@ -1,0 +1,202 @@
+[
+  {
+    "keyword": "SQL",
+    "text": "Built a SQL view to reconcile transactions.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Java",
+    "text": "Java 17 and Spring Boot.",
+    "expected": "1"
+  },
+  {
+    "keyword": "C++",
+    "text": "Deployed code using modern C++.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Excel",
+    "text": "I used Excel, but never VBA.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Python",
+    "text": "Not only Python but also R.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Power BI",
+    "text": "Microsoft PowerBI Desktop.",
+    "expected": "1"
+  },
+  {
+    "keyword": "R",
+    "text": "Statistical work in R / RStudio.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Kubernetes",
+    "text": "Managed a k8s deployment.",
+    "expected": "1"
+  },
+  {
+    "keyword": "PostgreSQL",
+    "text": "Used Postgres in production.",
+    "expected": "1"
+  },
+  {
+    "keyword": "React",
+    "text": "Developed React Native apps.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Python",
+    "text": "No internships yet but built a Python CLI.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Excel",
+    "text": "No experience with SAP. I use Excel daily.",
+    "expected": "1"
+  },
+  {
+    "keyword": "SQL",
+    "text": "Never used Excel, but worked with SQL.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Docker",
+    "text": "Containerised services with Docker Compose.",
+    "expected": "1"
+  },
+  {
+    "keyword": "C#",
+    "text": "Contributed to a C# library.",
+    "expected": "1"
+  },
+  {
+    "keyword": "JavaScript",
+    "text": "Wrote JS for the customer portal.",
+    "expected": "1"
+  },
+  {
+    "keyword": "AWS",
+    "text": "AWS Lambda functions.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Machine learning",
+    "text": "Trained ML models.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Scikit-learn",
+    "text": "Used scikit learn in coursework.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Python",
+    "text": "Python scripting for reports. No Python certification.",
+    "expected": "1"
+  },
+  {
+    "keyword": "Excel",
+    "text": "Recognised for excellent results.",
+    "expected": "0"
+  },
+  {
+    "keyword": "Java",
+    "text": "JavaScript intern.",
+    "expected": "0"
+  },
+  {
+    "keyword": "R",
+    "text": "R&D engineer.",
+    "expected": "0"
+  },
+  {
+    "keyword": "SQL",
+    "text": "NoSQL document stores.",
+    "expected": "0"
+  },
+  {
+    "keyword": "Go",
+    "text": "I go to meetups.",
+    "expected": "0"
+  },
+  {
+    "keyword": "Python",
+    "text": "Python is on my wishlist.",
+    "expected": "0"
+  },
+  {
+    "keyword": "C",
+    "text": "Maintained C++ code.",
+    "expected": "0"
+  },
+  {
+    "keyword": "SQL",
+    "text": "I have no hands-on experience with SQL.",
+    "expected": "0"
+  },
+  {
+    "keyword": "Excel",
+    "text": "I want to study Excel.",
+    "expected": "0"
+  },
+  {
+    "keyword": "R",
+    "text": "Power BI only.",
+    "expected": "0"
+  },
+  {
+    "keyword": "AWS",
+    "text": "We are hiring an AWS engineer.",
+    "expected": "0"
+  },
+  {
+    "keyword": "Power BI",
+    "text": "Intend to take up Power BI soon.",
+    "expected": "0"
+  },
+  {
+    "keyword": "React",
+    "text": "Worked on reactive streams.",
+    "expected": "0"
+  },
+  {
+    "keyword": "Java",
+    "text": "Worked alongside Java engineers as a recruiter.",
+    "expected": "0"
+  },
+  {
+    "keyword": "Python",
+    "text": "Without any exposure to Python.",
+    "expected": "0"
+  },
+  {
+    "keyword": "Docker",
+    "text": "I have never run Docker.",
+    "expected": "0"
+  },
+  {
+    "keyword": "Git",
+    "text": "GitHub portfolio link.",
+    "expected": "0"
+  },
+  {
+    "keyword": "C#",
+    "text": "C++ only.",
+    "expected": "0"
+  },
+  {
+    "keyword": "SQL",
+    "text": "Not trained in SQL.",
+    "expected": "0"
+  },
+  {
+    "keyword": "Machine learning",
+    "text": "Attended a talk about machine learning.",
+    "expected": "0"
+  }
+]
