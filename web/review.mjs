@@ -38,7 +38,7 @@ function degreeCheck(cv,jd){
 }
 const duration=/\b(\d{1,2}(?:\.\d+)?)\s*(?:(?:[-–—]|to)\s*(\d{1,2}))?\s*\+?\s*(years?|yrs?|months?|mos?)\b/i
 function experienceCheck(cv,jd,months){
- const lines=sentences(jd)
+ const lines=sentences(jd.replace(/\bfreshers?\s*(?:to|[-–—])\s*(?=\d)/gi,'0–'))
  const range=lines.find(l=>duration.test(l)&&!preference(l)&&!/(years? old|since inception|company history|established|founded|of age|years? ago|years? in business|years? of operation|our team has|internship duration|contract duration)/i.test(l)&&(/experience|worked|minimum|at least|relevant|\bexp\b|\+\s*years?|years? in|years? of|^\d/i.test(l)))
  if(!range){
   if(/freshers? (?:are )?(?:welcome|eligible|can apply)|no (?:prior )?experience (?:is )?required/i.test(jd))return {state:'Freshers welcome',note:'No previous experience required in the detected wording.'}
@@ -65,6 +65,7 @@ const categories=[
  ['Other tools & skills',/.*/]
 ]
 export function review(cv,jd,yes,no,months=null){
+ jd=jd.replace(/\[([^\]\n]{1,100})\]\(https?:\/\/[^)\n]+\)/gi,'$1').replace(/\*\*/g,'')
  const groups=categories.map(([name])=>({name,hit:[],gap:[]}))
  for(const [items,key] of [[yes,'hit'],[no,'gap']])for(const x of items)groups[categories.findIndex(([,re])=>re.test(x.name))][key].push(x.name)
  return {groups:groups.filter(g=>g.hit.length+g.gap.length),degree:degreeCheck(cv,jd),experience:experienceCheck(cv,jd,months)}

@@ -35,3 +35,21 @@ test('groups cover every skill once',()=>{
  const {yes,no}=compare('DAX','DAX SQL Tableau regression Docker')
  assert.equal(review('DAX','',yes,no).groups.reduce((n,g)=>n+g.gap.length+g.hit.length,0),5)
 })
+test('Fresher to two years accepts zero through 24 months',()=>{
+ const jd='Experience: Fresher to 2 Years'
+ for(const months of [0,6,24]) assert.equal(review('',jd,[],[],months).experience.state,'Minimum covered')
+ assert.equal(review('',jd,[],[],25).experience.state,'Check upper limit')
+})
+test('Separate MySQL and advanced Excel from SQL and spreadsheet basics',()=>{
+ const r=compare('SQL, Microsoft Excel','SQL and MySQL. Advanced Excel')
+ assert.deepEqual(r.no.map(x=>x.name).sort(),['Advanced Excel','MySQL'])
+})
+test('Combined skills and either BI tool',()=>{
+ const r=compare('Tableau. Data cleaning. Data visualization','Power BI / Tableau. Data Cleaning and Visualization')
+ assert.equal(r.yes.length,3)
+ assert.equal(r.no.length,0)
+})
+test('Evidence preserves the sentence around a line break',()=>{
+ const line='Used SQL and Python to analyze retail sales and statistical methods to evaluate e-commerce conversions.'
+ assert.equal(compare('Built a model. Used\n'+line.slice(5)+' Other projects.','SQL').yes[0].example,line)
+})

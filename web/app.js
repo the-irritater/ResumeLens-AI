@@ -24,7 +24,7 @@ $('drop').ondrop=e=>{e.preventDefault();$('drop').ondragleave();readFile(e.dataT
 
 let generation=0,drafts={},mode='short'
 function update(){
- generation++;drafts={}
+ generation++;drafts={};$('copyText').hidden=true;$('copyText').value='';$('copyNote').textContent=''
  $('months').value='';$('draft').value='';$('writerStatus').textContent=''
  $('ai').disabled=false;$('ai').hidden=true
  for(const key of ['checks','decision','found','missing','groups'])$(key).replaceChildren()
@@ -67,7 +67,8 @@ function renderCoaching(text,missing,matched){
 }
 function display(id,title,items){
  const root=$(id),h=document.createElement('h3');root.replaceChildren(h);h.textContent=title+' ('+items.length+')'
- for(const item of items){const box=document.createElement('details'),s=document.createElement('summary');s.textContent=item.name;box.append(s,document.createTextNode(item.example));root.append(box)}
+ if(!items.length)part(root,'p',id==='missing'?'No unmatched keywords among the detected terms.':'No matching keywords detected.')
+ for(const item of items){const box=document.createElement('details'),s=document.createElement('summary');s.textContent=item.name;box.append(s);part(box,'p',item.example);root.append(box)}
 }
 cv.oninput=()=>{revision++;update()};jd.oninput=()=>{$('role').selectedIndex=0;update()}
 $('role').onchange=()=>{if($('role').selectedIndex)jd.value=examples[$('role').selectedIndex];update()}
@@ -203,4 +204,18 @@ $('ai').onclick=async()=>{
   $('writerStatus').textContent='Check every claim against the original resume.'
  }catch{if(version===generation)$('writerStatus').textContent='Local AI unavailable. Your editable draft is unchanged.'}
  finally{session?.destroy();$('ai').disabled=false}
+}
+
+$('copyReport').onclick=async()=>{
+ const panel=id=>Array.from($(id).children,x=>x.tagName==='DETAILS'?x.querySelector('summary').textContent+' — '+x.querySelector('p').textContent:x.innerText).join('\n')
+ const content=['ResumeLens · Keyword coverage '+$('score').textContent,$('total').textContent,$('groups').innerText,$('decision').innerText,$('checks').innerText,$('coach').hidden?'':$('coach').innerText,panel('found'),panel('missing'),'This score cannot predict shortlisting.'].filter(Boolean).join('\n\n')
+ const current=generation
+ try{
+  await navigator.clipboard.writeText(content)
+  if(current===generation)$('copyNote').textContent='Report copied with evidence. Use Copy draft for the resume.'
+ }catch{
+  if(current!==generation)return
+  $('copyText').hidden=false;$('copyText').value=content;$('copyText').select()
+  $('copyNote').textContent='Report selected. Use Copy on your device.'
+ }
 }
