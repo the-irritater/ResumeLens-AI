@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' blob:; worker-src blob:; connect-src blob:; img-src data:; base-uri 'none'; form-action 'none'"><title>ResumeLens • Skill check</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src __APP_HASH__ blob:; worker-src blob:; connect-src blob: ; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>ResumeLens • Skill check</title>
 <meta name="description" content="Check your resume against a job description. Review matched skills and gaps in your browser without signing up.">
 <style>
 *{box-sizing:border-box}
@@ -103,8 +103,28 @@ footer{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
 #writerStatus{display:block;margin-top:10px}
 @media print{#editor,.adjust{display:none!important}#evaluation{break-before:auto}.check{break-inside:avoid}.summary{break-inside:avoid}}
 #report>.row{flex-wrap:wrap}#copyReport{color:var(--teal)}#report details p{margin-top:8px}@media print{#copyNote,#copyText{display:none}}
+#openHistory,#saveScore{color:white;background:#007968;border-radius:10px;padding:10px 15px}
+#dashboard{color:var(--ink);background:white;border:none;border-radius:20px;width:min(540px,94vw);padding:26px;max-height:85vh;box-shadow:0 24px 80px #002c3040}
+#dashboard::backdrop{background:#092e346b}
+#dashboard p,#historyNote{font-size:14px;margin:14px 0;display:block}
+#dashboard .row{flex-wrap:wrap}
+#stats{background:#eaf8f4;padding:17px;border-radius:12px;color:#006552;font-weight:650;margin:16px 0}
+.historyRow{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.historyRow strong{font-size:19px}
+.historyRow .link{color:#9a3523}
+@media(max-width:900px){.privacy{display:none}}
+@media(max-width:450px){#dashboard{padding:17px}.historyRow{grid-template-columns:1fr 1fr auto}.historyRow small{grid-row:2;grid-column:1/4}}
+@media print{#dashboard,#saveScore,#openHistory{display:none!important}}
 </style>
-<header><nav><a href="#checker" class="brand"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#007968"/><g fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="8.5"/><path d="M22 22l6 6M12 16l3 3 5-6"/></g></svg>Resume<span>Lens</span></a><div class="links"><a href="#checker">Skill checker</a><a href="#how">How it works</a><a href="#faq">FAQs</a></div><span class="privacy"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-5"/></svg>On-device only</span></nav></header>
+<header><nav><a href="#checker" class="brand"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#007968"/><g fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="8.5"/><path d="M22 22l6 6M12 16l3 3 5-6"/></g></svg>Resume<span>Lens</span></a><div class="links"><a href="#checker">Skill checker</a><a href="#how">How it works</a><a href="#faq">FAQs</a></div><span class="privacy"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-5"/></svg>CV stays local</span><button id="openHistory">Dashboard</button></nav></header>
+<dialog id="dashboard" aria-labelledby="dashboardTitle">
+<div class="row"><h2 id="dashboardTitle">Score history</h2><button id="closeHistory" class="link">Close ×</button></div>
+<p>Only the matched count, total count and time are kept for the last 50 saved scores in this tab. Refreshing, leaving the page, Clear all or 15 minutes of inactivity clears this history.</p>
+<div id="stats"></div>
+<button class="link" id="clearScores" hidden>Clear history</button>
+<small id="historyNote" role="status"></small><div id="savedRows"></div>
+<p>Different jobs have different requirements. Compare scores for the same job. Scores do not predict hiring decisions.</p>
+</dialog>
 <main id="checker"><svg id="waves" viewBox="0 0 1440 480" preserveAspectRatio="none" aria-hidden="true"></svg>
 <div class="wrap"><div class="hero"><h1>See how your resume <em>fits.</em></h1><p>Compare your skills with a job description and see what to highlight.</p></div>
 <div class="grid inputs"><section class="card">
@@ -117,8 +137,8 @@ footer{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
 <textarea id="jd" placeholder="Paste the job description here, including responsibilities and required skills…" spellcheck="false" autocomplete="off"></textarea>
 <div class="meta"><span id="jdcount"></span><button class="link" id="clearJD">Clear</button></div></section></div>
 <div class="actions"><button id="demo"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9zM20 2v5m-2.5-2.5h5"/></svg>Load example</button><button id="run">Compare skills <span>→</span></button><button id="reset">↺ &nbsp; Clear all</button></div>
-<div id="status" role="alert"></div><p class="note">No sign-up. Your resume stays in this browser.</p>
-<section id="report" hidden><div class="row"><h2>Keyword coverage</h2><button id="copyReport">Copy report</button><button id="print">Print / Save PDF</button></div>
+<div id="status" role="alert"></div><p class="note">Your CV stays in this browser. Review and history clear after 15 minutes of inactivity.</p>
+<section id="report" hidden><div class="row"><h2>Keyword coverage</h2><button id="saveScore" hidden>Save score in tab</button><button id="copyReport">Copy report</button><button id="print">Print / Save PDF</button></div>
 <small role="status" id="copyNote"></small><textarea id="copyText" hidden readonly aria-label="Report text"></textarea><div class="summary"><div class="ring"><svg viewBox="0 0 120 120" fill="none" stroke-width="10"><circle cx="60" cy="60" r="53" stroke="#e8f2f1"/><circle id="arc" cx="60" cy="60" r="53" stroke="#007968" pathLength="100" stroke-linecap="round"/></svg><strong id="score"></strong></div><div><h3 id="total"></h3><p id="tip"></p></div></div>
 <section id="evaluation">
 <h2>ATS keyword breakdown</h2><p>Each detected term counts once. Power BI / Tableau counts as one choice. Advanced Excel requires explicit wording. Check soft skills against project examples. This is a keyword check, not an employer’s ATS rating.</p>
@@ -136,11 +156,11 @@ footer{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
 <small id="writerStatus" role="status"></small></section></section>
 <section class="info" id="how"><h2>How it works</h2><div class="steps"><div><b>01 &nbsp; Add your resume</b><p>Upload a text-based PDF, DOCX or TXT file. Review the extracted text before comparing.</p></div><div><b>02 &nbsp; Add a job post</b><p>Paste the requirements and responsibilities. You can also try a sample role.</p></div><div><b>03 &nbsp; Check the evidence</b><p>Open each term to see where it appeared. Add a project example only if you used that skill.</p></div></div></section>
 <section class="info" id="faq"><h2>Frequently asked questions</h2>
-<details><summary>Does ResumeLens store my CV?</summary>Files are read locally. The checker does not send your resume to a server. Use Clear all after reviewing, especially on a shared computer.</details>
+<details><summary>Does ResumeLens store my CV?</summary>Files are read locally. The checker does not send your resume to a server. Use Clear all after reviewing. Downloads, prints and clipboard copies remain on your device. Scores are kept only in this tab when you choose to save them.</details>
 <details><summary>How is coverage calculated?</summary>We divide the number of matched terms by the number of distinct terms detected in the job post. This English keyword checker uses a limited vocabulary and common aliases. It can miss context, experience and education requirements.</details>
 <details><summary>How do related skill suggestions work?</summary>A small model compares your wording with 36 example phrases for 12 analytics skills using weighted word similarity. It may miss a paraphrase or misinterpret a mention. Suggestions never increase your keyword coverage. Review the evidence before editing your CV.</details>
 <details><summary>How does the resume editor work?</summary>The default editor uses local evidence ranking and wording rules. It does not change your uploaded file. The optional AI button appears only if your browser already provides an available local language model. Review generated text for omissions and errors. The PDF contains the analysis, while the text download contains your current draft.</details>
 <details><summary>Why did my file fail to load?</summary>Choose a file under 5 MB. PDFs must contain selectable text and have at most 15 pages. For scanned or complex layouts, paste text instead.</details></section>
-<footer>ResumeLens &nbsp; / &nbsp; Skill checker v4.2</footer></div></main>
+<footer>ResumeLens &nbsp; / &nbsp; Skill checker v4.3 · No account required</footer></div></main>
 <!--scripts-->
 </html>

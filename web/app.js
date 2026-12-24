@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),cv=$('cv'),jd=$('jd'),statusEl=$('status'),report=$('report')
 const examples=['','Bachelor’s degree in Statistics. 0–2 years of experience. Use SQL, Excel and Power BI to build dashboards. Experience with Python, data cleaning and customer segmentation is useful.','3+ years of experience. Design dashboards with Power BI, DAX, Power Query and SQL Server. Test data quality using SQL.','Analyze data using Python, pandas, NumPy and scikit-learn. Apply regression and classification. Familiarity with Git preferred.']
-let revision=0
+let revision=0,currentScore=null
 for(let i=0;i<25;i++){
  const line=document.createElementNS('http://www.w3.org/2000/svg','path')
  line.setAttribute('d',`M-10 ${43+i*7} C160 ${80+i*2} 110 ${370-i*5} 500 320 M1450 ${190-i*7} C1250 ${300-i*10} 1280 ${-40+i*8} 980 295`)
@@ -24,6 +24,7 @@ $('drop').ondrop=e=>{e.preventDefault();$('drop').ondragleave();readFile(e.dataT
 
 let generation=0,drafts={},mode='short'
 function update(){
+ currentScore=null;$('saveScore').hidden=true;$('months').oninput=null
  generation++;drafts={};$('copyText').hidden=true;$('copyText').value='';$('copyNote').textContent=''
  $('months').value='';$('draft').value='';$('writerStatus').textContent=''
  $('ai').disabled=false;$('ai').hidden=true
@@ -80,6 +81,8 @@ $('run').onclick=()=>{
  if(Math.max(cv.value.length,jd.value.length)>100000){statusEl.textContent='Please shorten each input to 100,000 characters.';return}
  const {score,yes,no}=compare(cv.value,jd.value)
 
+ currentScore=score===null?null:scorePayload(yes.length,yes.length+no.length)
+ $('saveScore').hidden=!currentScore
  $('score').textContent=score==null?'N/A':score+'%'
  $('total').textContent=yes.length+' of '+(yes.length+no.length)+' detected skills matched'
  $('tip').textContent=no.length?no.length+(no.length===1?' term':' terms')+' to review. Check the suggestions below before making changes.':'All detected keywords appear in your CV. Review experience and education requirements separately.'
