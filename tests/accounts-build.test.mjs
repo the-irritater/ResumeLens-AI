@@ -12,9 +12,9 @@ test('opt-in bundle builds with a public key only and a matching script policy',
  try {
   for(const name of ['web','build.mjs'])cpSync(resolve(name),join(cwd,name),{recursive:true})
   symlinkSync(resolve('node_modules'),join(cwd,'node_modules'),'junction')
-  const run=key=>execFileSync(process.execPath,['build.mjs'],{cwd,stdio:'pipe',env:{
+  const run=(key,extra={})=>execFileSync(process.execPath,['build.mjs'],{cwd,stdio:'pipe',env:{
     RL_SUPABASE_URL:'https://abcdefghijklmnopqrst.supabase.co',
-    RL_ACCOUNTS:'enabled',RL_PUBLISHABLE_KEY:key
+    RL_ACCOUNTS:'enabled',RL_PUBLISHABLE_KEY:key,...extra
   }})
   assert.throws(()=>run('sb_secret_example_not_a_real_key'),/publishable key only/)
   run('sb_publishable_example_not_a_real_key')
@@ -25,5 +25,10 @@ test('opt-in bundle builds with a public key only and a matching script policy',
   assert.ok(source.includes('signInWithOAuth'))
   assert.ok(source.includes('function accountStorage('))
   assert.ok(html.includes('connect-src blob: https://abcdefghijklmnopqrst.supabase.co'))
+  assert.ok(source.includes('"origin":"https://resumelens-ai-gj03.onrender.com"'))
+  const buildPreview=url=>run('sb_publishable_example_not_a_real_key',{IS_PULL_REQUEST:'true',RENDER_EXTERNAL_URL:url})
+  for(const url of ['https://resumelens-ai-gj03.onrender.com','https://demo.onrender.com.invalid','https://example.com','https://demo.onrender.com/path',''])assert.throws(()=>buildPreview(url),/separate Render preview origin/)
+  buildPreview('https://sample-pr-1.onrender.com')
+  assert.ok(readFileSync(join(cwd,'dist/index.html'),'utf8').includes('"origin":"https://sample-pr-1.onrender.com"'))
  } finally {rmSync(cwd,{recursive:true,force:true})}
 })

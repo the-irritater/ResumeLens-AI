@@ -4,7 +4,10 @@ const txt=f=>read(f,'utf8')
 const pdf='node_modules/pdfjs-dist/'
 const blob=f=>"URL.createObjectURL(new Blob([Uint8Array.from(atob('"+read(pdf+'build/'+f+'.min.mjs').toString('base64')+"'),c=>c.charCodeAt(0))],{type:'text/javascript'}))"
 const url=process.env.RL_SUPABASE_URL,key=process.env.RL_PUBLISHABLE_KEY
-const origin='https://resumelens-ai-gj03.onrender.com'
+const production='https://resumelens-ai-gj03.onrender.com'
+const preview=process.env.IS_PULL_REQUEST==='true'
+const origin=preview?process.env.RENDER_EXTERNAL_URL:production
+if(preview&&(!/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin||'')||origin===production))throw Error('Expected a separate Render preview origin')
 const enabled=process.env.RL_ACCOUNTS==='enabled'
 if(enabled&&(!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url||'')||!/^sb_publishable_[a-zA-Z0-9_-]{20,}$/.test(key||'')))throw Error('Expected HTTPS Supabase project URL and a publishable key only')
 const config=enabled?{url,key,origin}:null
