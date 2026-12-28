@@ -14,7 +14,7 @@ test('cap history and preserve newest first',()=>{
 test('reject invalid counts',()=>{
  for(const pair of [[-1,2],[1,0],[2,1],[0.5,2],['cv',4],[1,NaN]])assert.throws(()=>scorePayload(...pair))
 })
-import {accountStorage} from '../web/history.mjs'
+import {accountStorage} from '../web/storage.mjs'
 test('only PKCE verifier survives navigation',()=>{
  const tab=new Map()
  const storage=accountStorage({setItem:(k,v)=>tab.set(k,v),getItem:k=>tab.get(k),removeItem:k=>tab.delete(k)})
