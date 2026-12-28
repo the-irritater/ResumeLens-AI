@@ -17,7 +17,14 @@ test('opt-in bundle builds with a public key only and a matching script policy',
     RL_ACCOUNTS:'enabled',RL_PUBLISHABLE_KEY:key,...extra
   }})
   assert.throws(()=>run('sb_secret_example_not_a_real_key'),/publishable key only/)
-  run('sb_publishable_example_not_a_real_key')
+  const valid='sb_publishable_example_not_a_real_key'
+  assert.throws(()=>run(''),/RL_PUBLISHABLE_KEY is missing/)
+  assert.throws(()=>run(valid,{RL_SUPABASE_URL:''}),/RL_SUPABASE_URL is missing/)
+  for(const suffix of ['/auth/v1/callback','?extra=1','.invalid']){
+   assert.throws(()=>run(valid,{RL_SUPABASE_URL:'https://abcdefghijklmnopqrst.supabase.co'+suffix}),/RL_SUPABASE_URL must/)
+  }
+  assert.throws(()=>run('sb_secret_privateExample'),e=>e.message.includes('RL_PUBLISHABLE_KEY')&&!e.message.includes('privateExample'))
+  run('  "'+valid+'"  ',{RL_SUPABASE_URL:' https://abcdefghijklmnopqrst.supabase.co/\n'})
   const html=readFileSync(join(cwd,'dist/index.html'),'utf8')
   const source=html.split('<script>')[1].split('</script>')[0]
   new Script(source)
