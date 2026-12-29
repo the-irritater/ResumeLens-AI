@@ -32,4 +32,7 @@ if(/<\/script/i.test(source))throw Error('Unexpected script boundary')
 const hash=createHash('sha256').update(source).digest('base64')
 const licences=[txt(pdf+'LICENSE'),txt('node_modules/fflate/LICENSE'),...(enabled?[txt('node_modules/@supabase/supabase-js/LICENSE')]:[])].join('\n')
 mkdirSync('dist',{recursive:true})
-write('dist/index.html',txt(enabled?'web/accounts.html':'web/page.html').replace('__APP_HASH__',"'sha256-"+hash+"'").replace('__DB_URL__',enabled?url:'').replace('<!--scripts-->',()=>'<script>'+source+'</script>\n<!--'+licences.replaceAll('--','- -')+'-->'))
+// Official Android + Web light button, served inline to keep the checker self-contained.
+// https://developers.google.com/identity/branding-guidelines
+const page=enabled?txt('web/accounts.html').replaceAll('__GOOGLE_BUTTON__',read('web/google-sign-in.png').toString('base64')):txt('web/page.html')
+write('dist/index.html',page.replace('__APP_HASH__',"'sha256-"+hash+"'").replace('__DB_URL__',enabled?url:'').replace('<!--scripts-->',()=>'<script>'+source+'</script>\n<!--'+licences.replaceAll('--','- -')+'-->'))

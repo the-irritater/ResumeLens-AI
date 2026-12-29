@@ -103,7 +103,7 @@ footer{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
 #writerStatus{display:block;margin-top:10px}
 @media print{#editor,.adjust{display:none!important}#evaluation{break-before:auto}.check{break-inside:avoid}.summary{break-inside:avoid}}
 #report>.row{flex-wrap:wrap}#copyReport{color:var(--teal)}#report details p{margin-top:8px}@media print{#copyNote,#copyText{display:none}}
-#openHistory,#saveScore,#login{color:white;background:#007968;border-radius:10px;padding:10px 15px}
+#openHistory,#saveScore{color:white;background:#007968;border-radius:10px;padding:10px 15px}
 #dashboard{color:var(--ink);background:white;border:none;border-radius:20px;width:min(540px,94vw);padding:26px;max-height:85vh;box-shadow:0 24px 80px #002c3040}
 #dashboard::backdrop{background:#092e346b}
 #dashboard p,#historyNote{font-size:14px;margin:14px 0;display:block}
@@ -115,11 +115,25 @@ footer{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:900px){.privacy{display:none}}
 @media(max-width:450px){#dashboard{padding:17px}.historyRow{grid-template-columns:1fr 1fr auto}.historyRow small{grid-row:2;grid-column:1/4}}
 @media print{#dashboard,#saveScore,#openHistory{display:none!important}}
+.account-nav,.account-actions{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.account-actions{margin:22px auto 0}
+.google-signin{border-radius:5px;background:white;box-shadow:0 2px 5px #0e343512}
+.google-signin img{display:block;width:198px;height:auto;max-width:100%}
+.google-signin:focus-visible,.google-signin:hover{box-shadow:0 0 0 3px #00796828}
+.google-signin:disabled{cursor:wait;opacity:.65}
+#guestStart,#homeLogout{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:10px;color:#006454}
+#guestStart{border:1px solid #83beb4;border-radius:6px;padding:0 18px;background:#ffffff80}
+#guestStart:hover,#homeLogout:hover{background:#dcf6f0}
+#guestStart .icon{width:17px;height:17px}
+#resumeInputs{scroll-margin-top:18px}
+@media(min-width:791px) and (max-width:930px){#resumeInputs .card{padding:18px}#resumeInputs .pair{gap:6px;font-size:18px}#role{width:112px}}
+@media(max-width:430px){.account-actions{flex-direction:column;gap:10px;margin-top:18px}#guestStart{width:198px;max-width:100%}}
+@media(max-width:395px){nav{height:auto;min-height:64px;padding:8px 3%;flex-wrap:wrap}.account-nav{gap:10px;margin-left:auto}#openHistory{padding:10px;font-size:13px}.brand{font-size:18px}.brand svg{width:30px;margin-right:5px}}
 </style>
-<header><nav><a href="#checker" class="brand"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#007968"/><g fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="8.5"/><path d="M22 22l6 6M12 16l3 3 5-6"/></g></svg>Resume<span>Lens</span></a><div class="links"><a href="#checker">Skill checker</a><a href="#how">How it works</a><a href="#faq">FAQs</a></div><span class="privacy"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-5"/></svg>CV stays local</span><button id="openHistory">Dashboard</button></nav></header>
+<header><nav><a href="#checker" class="brand"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#007968"/><g fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="8.5"/><path d="M22 22l6 6M12 16l3 3 5-6"/></g></svg>Resume<span>Lens</span></a><div class="links"><a href="#checker">Skill checker</a><a href="#how">How it works</a><a href="#faq">FAQs</a></div><span class="privacy"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-5"/></svg>CV stays local</span><div class="account-nav"><button id="openHistory">Dashboard</button><button id="homeLogout" hidden>Sign out</button></div></nav></header>
 <dialog id="dashboard" aria-labelledby="dashboardTitle">
 <div class="row"><h2 id="dashboardTitle">Score history</h2><button id="closeHistory" class="link">Close ×</button></div>
-<div class="row"><strong id="profile">Guest session</strong><button id="login" hidden>Sign in with Google</button><button class="link" id="logout" hidden>Sign out</button></div>
+<div class="row"><strong id="profile">Guest session</strong><button type="button" class="google-signin" id="login" hidden><img src="data:image/png;base64,__GOOGLE_BUTTON__" width="198" height="44" alt="Sign in with Google"></button><button class="link" id="logout" hidden>Sign out</button></div>
 <p id="privacyNote"></p>
 <div id="stats"></div>
 <button class="link" id="clearScores" hidden>Clear history</button><button class="link" id="refreshHistory" hidden>Refresh history</button>
@@ -127,8 +141,12 @@ footer{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
 <p>Different jobs have different requirements. Compare scores for the same job. Scores do not predict hiring decisions.</p>
 </dialog>
 <main id="checker"><svg id="waves" viewBox="0 0 1440 480" preserveAspectRatio="none" aria-hidden="true"></svg>
-<div class="wrap"><div class="hero"><h1>See how your resume <em>fits.</em></h1><p>Compare your skills with a job description and see what to highlight.</p></div>
-<div class="grid inputs"><section class="card">
+<div class="wrap"><div class="hero"><h1>See how your resume <em>fits.</em></h1><p>Compare your skills with a job description and see what to highlight.</p>
+<div class="account-actions" id="accountActions" hidden>
+<button type="button" class="google-signin" id="homeLogin" hidden><img src="data:image/png;base64,__GOOGLE_BUTTON__" width="198" height="44" alt="Sign in with Google"></button>
+<button id="guestStart" type="button">Continue as Guest<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+</div></div>
+<div class="grid inputs" id="resumeInputs"><section class="card">
 <div class="row"><h2 class="pair"><svg class="icon" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5"/></svg><label for="cv">Your resume</label></h2><button id="toggle" class="link">Paste text</button></div>
 <input type="file" id="file" accept=".pdf,.txt,.docx" hidden>
 <div id="drop"><svg width="70" height="60" viewBox="0 0 70 60" aria-hidden="true"><rect x="13" y="7" width="35" height="44" rx="6" fill="#baeadc" transform="rotate(-14 30 30)"/><rect x="22" y="4" width="34" height="45" rx="6" fill="white" stroke="#007968" stroke-width="1.7"/><path d="M29 15h18M29 21h18M29 27h10" stroke="#58ab9b" stroke-width="2.5" stroke-linecap="round"/><circle cx="49" cy="43" r="14" fill="#007968"/><path d="M49 50V36m-6 6 6-6 6 6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Drop your resume here</b><button id="pick">Choose file</button></div>

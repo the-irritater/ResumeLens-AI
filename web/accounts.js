@@ -4,30 +4,22 @@ async function startDashboard(config){
  let scores=[],user=null,client=null,active=true,pending=false,timer,loaded=false
  const fields='id,matched,total,saved_at'
  const authEnabled=config&&location.origin===config.origin
- const hero=document.querySelector('.hero')
- const homeLogin=document.createElement('button')
- homeLogin.type='button';homeLogin.textContent='Sign in with Google';homeLogin.className='link';homeLogin.hidden=true
- const homeLogout=document.createElement('button')
- homeLogout.type='button';homeLogout.textContent='Sign out';homeLogout.className='link';homeLogout.hidden=true
- const guest=document.createElement('a')
- guest.href='#checker';guest.textContent='Continue as Guest';guest.hidden=true
- const homeActions=document.createElement('p')
- homeActions.append(homeLogin,document.createTextNode(' '),homeLogout,document.createTextNode(' '),guest)
- hero.append(homeActions)
+ const signInButtons=[ui('homeLogin'),ui('login')]
  let loginReady=false
- homeLogin.onclick=()=>{show();ui('login').click()}
- homeLogout.onclick=()=>ui('logout').click()
+ ui('guestStart').onclick=()=>{
+  ui('resumeInputs').scrollIntoView({block:'start'})
+  const target=cv.hidden?ui('pick'):cv
+  target.focus({preventScroll:true})
+ }
  const localNote='Guest scores stay in this tab until reload, Clear all or 15 minutes of inactivity.'
  const pct=s=>Math.round(s.matched*100/s.total)
  function render(){
   ui('clearScores').hidden=!!user||!scores.length
   ui('refreshHistory').hidden=!user
   ui('profile').textContent=user?'Signed in with Google':'Guest session'
-  ui('login').hidden=!authEnabled||!!user
-  ui('logout').hidden=!user
-  homeLogin.hidden=!loginReady||!authEnabled||!!user
-  homeLogout.hidden=!user
-  guest.hidden=!!user
+  for(const button of signInButtons)button.hidden=!active||!authEnabled||!loginReady||!!user
+  ui('logout').hidden=ui('homeLogout').hidden=!user
+  ui('accountActions').hidden=!!user
   ui('openHistory').textContent=user?'My Dashboard':'Dashboard'
   ui('privacyNote').textContent=user?'Save score sends only two counts to your account. The database adds your account ID, a record ID and the time. Refresh signs you out. Saved scores remain until deleted.':localNote+(authEnabled?' Sign in before entering a resume. Google and Supabase process account details.':' Google sign-in is not enabled on this build.')
   saveButton.textContent=user?'Save score to account':'Save score in tab'
@@ -74,13 +66,21 @@ async function startDashboard(config){
  ui('openHistory').onclick=show
  ui('closeHistory').onclick=()=>pane.close()
  ui('reset').addEventListener('click',()=>{if(!user){scores=[];notice.textContent='';render()}})
- async function action(work){
+ async function action(work,signIn=false){
   if(pending||!active)return
   pending=true;saveButton.disabled=true
+  if(signIn)for(const button of signInButtons)button.disabled=true
   notice.textContent='Working…'
   try{await work()}catch{
-   if(active)notice.textContent='Could not confirm the change. Check your connection and refresh history before retrying.'
-  }finally{pending=false;saveButton.disabled=false}
+   if(!active)return
+   if(signIn){
+    notice.textContent='Could not start Google sign-in. Try again or close this window to continue as a guest.'
+    show()
+   }else notice.textContent='Could not confirm the change. Check your connection and refresh history before retrying.'
+  }finally{
+   pending=false;saveButton.disabled=false
+   if(signIn)for(const button of signInButtons)button.disabled=false
+  }
  }
  async function load(){
   const {data,error}=await client.from('resume_scores').select(fields).order('saved_at',{ascending:false}).limit(50)
@@ -141,16 +141,20 @@ async function startDashboard(config){
     flowType:'pkce',detectSessionInUrl:false,storage:memory,storageKey:key,
     persistSession:true,autoRefreshToken:false
   }})
-  ui('login').onclick=()=>action(async()=>{
-   if((cv.value||jd.value||scores.length)&&!confirm('Signing in clears this tab’s inputs and guest scores. Continue?')){notice.textContent='';return}
-   tab.setItem(flowKey,key)
-   const {data,error}=await client.auth.signInWithOAuth({provider:'google',options:{
-    redirectTo:config.origin+'/',skipBrowserRedirect:true,queryParams:{prompt:'select_account'}
-   }})
-   if(error||new URL(data.url).origin!==config.url){cleanFlow(key);throw Error('Login unavailable')}
-   if(active){flush();location.assign(data.url)}
-  })
-  ui('logout').onclick=async()=>{
+  function signIn(){
+   if(!loginReady||user)return
+   return action(async()=>{
+    if((cv.value||jd.value||scores.length)&&!confirm('Signing in clears this tab’s inputs and guest scores. Continue?')){notice.textContent='';return}
+    tab.setItem(flowKey,key)
+    const {data,error}=await client.auth.signInWithOAuth({provider:'google',options:{
+     redirectTo:config.origin+'/',skipBrowserRedirect:true,queryParams:{prompt:'select_account'}
+    }})
+    if(error||new URL(data.url).origin!==config.url){cleanFlow(key);throw Error('Login unavailable')}
+    if(active){flush();location.assign(data.url)}
+   },true)
+  }
+  for(const button of signInButtons)button.onclick=signIn
+  ui('homeLogout').onclick=ui('logout').onclick=async()=>{
    if(!confirm('Sign out and clear the current review?'))return
    flush()
    try{await Promise.race([client.auth.signOut({scope:'local'}),new Promise(resolve=>setTimeout(resolve,3000))])}
@@ -171,6 +175,6 @@ async function startDashboard(config){
   loginReady=true;loaded=true;render()
  }catch{
   notice.textContent='Sign-in unavailable. No account history is shown. Reload to try again.'
-  loginReady=false;homeLogin.hidden=true;ui('login').hidden=true;loaded=true;show()
+  loginReady=false;loaded=true;render();show()
  }
 }

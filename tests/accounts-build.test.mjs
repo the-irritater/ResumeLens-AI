@@ -29,6 +29,12 @@ test('opt-in bundle builds with a public key only and a matching script policy',
   const source=html.split('<script>')[1].split('</script>')[0]
   new Script(source)
   assert.ok(html.includes("script-src 'sha256-"+createHash('sha256').update(source).digest('base64')+"'"))
+  const homepage=html.split('<dialog')[0]+html.split('</dialog>')[1].split('<script>')[0]
+  assert.match(homepage,/id="homeLogin" hidden><img [^>]*alt="Sign in with Google"/)
+  assert.match(homepage,/id="guestStart"[^>]*>Continue as Guest/)
+  assert.match(homepage,/id="homeLogout" hidden/)
+  assert.equal(html.split('data:image/png;base64,iVBOR').length-1,2)
+  assert.ok(!html.includes('__GOOGLE_BUTTON__'))
   assert.ok(source.includes('signInWithOAuth'))
   assert.ok(source.includes('function accountStorage('))
   assert.ok(html.includes('connect-src blob: https://abcdefghijklmnopqrst.supabase.co'))
