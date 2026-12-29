@@ -31,11 +31,18 @@ test('opt-in bundle builds with a public key only and a matching script policy',
   assert.ok(html.includes("script-src 'sha256-"+createHash('sha256').update(source).digest('base64')+"'"))
   const markup=html.split('<script>')[0]
   const homepage=markup.replace(/<dialog\b[\s\S]*?<\/dialog>/g,'')
+  assert.match(homepage,/100% free · Unlimited checks/)
+  assert.match(homepage,/Is everything free\?<\/summary>[^<]*without signing up/)
+  assert.ok(homepage.indexOf('id="guestStart"')<homepage.indexOf('id="homeLogin"'))
   assert.match(homepage,/id="homeLogin" hidden><img [^>]*alt="Sign in with Google"/)
   assert.match(homepage,/id="guestStart"[^>]*>Continue as Guest/)
   assert.match(homepage,/id="homeLogout" hidden/)
   assert.match(homepage,/id="profileToggle" aria-expanded="false" aria-controls="accountMenu"/)
   assert.match(homepage,/id="accountMenu"[^>]+hidden>/)
+  const header=homepage.split('<header>')[1].split('</header>')[0]
+  assert.equal(header.match(/>Dashboard</g)?.length,1)
+  assert.doesNotMatch(header,/id="openHistory"/)
+  assert.match(header,/id="accountMenu"[\s\S]*id="menuHistory" aria-haspopup="dialog"/)
   assert.match(homepage,/id="viewProfile"[^>]+hidden>/)
   assert.match(markup,/id="signOutDialog"/)
   assert.match(markup,/id="cancelLogout" autofocus/)

@@ -22,7 +22,6 @@ async function startDashboard(config){
   for(const button of signInButtons)button.hidden=!active||!authEnabled||!loginReady||!!user
   ui('logout').hidden=!user
   ui('accountActions').hidden=!!user
-  ui('openHistory').textContent=user?'My Dashboard':'Dashboard'
   ui('privacyNote').textContent=user?'Save score sends only two counts to your account. The database adds your account ID, a record ID and the time. Refresh signs you out. Saved scores remain until deleted.':localNote+(authEnabled?' Sign in before entering a resume. Google and Supabase process account details.':' Google sign-in is not enabled on this build.')
   saveButton.textContent=user?'Save score to account':'Save score in tab'
   const box=ui('savedRows')
@@ -71,7 +70,7 @@ async function startDashboard(config){
  window.addEventListener('pagehide',flush)
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
  clock()
- ui('openHistory').onclick=ui('menuHistory').onclick=ui('profileHistory').onclick=show
+ ui('menuHistory').onclick=ui('profileHistory').onclick=show
  ui('closeHistory').onclick=()=>pane.close()
  ui('reset').addEventListener('click',()=>{if(!user){scores=[];notice.textContent='';render()}})
  async function action(work,signIn=false){
