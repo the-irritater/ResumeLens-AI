@@ -74,7 +74,13 @@ summary{cursor:pointer;color:var(--ink);font-weight:600}
 .info h2{font-size:27px;margin-bottom:18px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
 .steps b{display:block;color:var(--teal);margin-bottom:9px}
-footer{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
+footer{padding:0 0 32px;text-align:center;color:var(--muted);font-size:14px}
+footer strong{display:block;font-size:17px;letter-spacing:-.5px;color:var(--ink)}
+footer strong span,footer a{color:var(--teal)}
+footer a{display:inline-flex;align-items:center;gap:3px;min-height:44px;font-weight:600;vertical-align:middle}
+footer a:hover,footer a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+footer .icon{width:14px;height:14px}
+footer small{display:block}
 [hidden]{display:none!important}
 @media(max-width:790px){.links{display:none}select{width:112px}.pair{gap:6px}.grid,.steps{grid-template-columns:1fr}.hero{padding:32px 4px 24px}.hero p{font-size:16px}.card,#report{padding:17px}nav{height:64px}.brand{font-size:20px}.privacy{font-size:12px}.grid{gap:14px}textarea,#drop{height:166px;margin:12px 0 8px}.actions{margin-top:16px;gap:14px}#run{width:100%;order:-1}.row{flex-wrap:wrap}h2{font-size:18px}.summary{align-items:flex-start;flex-direction:column;gap:10px}.ring{align-self:center}.info{padding:25px 0}.steps{gap:18px}.meta,small{font-size:12px}#waves{opacity:.5}}
 @media(prefers-reduced-motion:reduce){#arc{transition:none}}
@@ -263,6 +269,10 @@ Profile <svg class="icon chevron" aria-hidden="true" viewBox="0 0 24 24"><path d
 <details><summary>How do related skill suggestions work?</summary>A small model compares your wording with 36 example phrases for 12 analytics skills using weighted word similarity. It may miss a paraphrase or misinterpret a mention. Suggestions never increase your keyword coverage. Review the evidence before editing your CV.</details>
 <details><summary>How does the resume editor work?</summary>The default editor uses local evidence ranking and wording rules. It does not change your uploaded file. The optional AI button appears only if your browser already provides an available local language model. Review generated text for omissions and errors. The PDF contains the analysis, while the text download contains your current draft.</details>
 <details><summary>Why did my file fail to load?</summary>Choose a file under 5 MB. PDFs must contain selectable text and have at most 15 pages. For scanned or complex layouts, paste text instead.</details></section>
-<footer>ResumeLens &nbsp; / &nbsp; Skill checker v4.4</footer></div></main>
+<footer id="credits">
+<strong>Resume<span>Lens</span> AI</strong>
+<div>Built with <span role="img" aria-label="love">❤️</span> by <a href="https://github.com/the-irritater" target="_blank" rel="noopener noreferrer" aria-label="@the-irritater on GitHub (opens in a new tab)">@the-irritater<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+<small>© 2026 ResumeLens AI · Free for everyone</small>
+</footer></div></main>
 <!--scripts-->
 </html>
