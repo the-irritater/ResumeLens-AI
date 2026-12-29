@@ -1,0 +1,278 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src __APP_HASH__ blob:; worker-src blob:; connect-src blob: __DB_URL__; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+__SITE_HEAD__
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102c30;--teal:#007b69;--muted:#536b71;--line:#d8e4e4}
+body{margin:0;color:var(--ink);font:16px/1.5 'Inter','Segoe UI',Arial,sans-serif;background:#f7faf9}
+button,a,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{font-size:14px;font-weight:600;background:none;border:0;padding:0}
+a{text-decoration:none}
+button:hover,a:hover,select:hover{color:var(--teal)}
+:focus-visible{outline:3px solid #27b59e;outline-offset:3px}
+svg{vertical-align:middle;flex:none}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+html{scroll-padding-top:80px}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav,.row,.pair,.links,.brand,.actions,#run,.privacy,.summary,.meta{display:flex;align-items:center;gap:10px}
+nav,.row,.meta{justify-content:space-between}
+nav{max-width:1200px;padding:0 5%;margin:auto;height:76px}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1px;gap:0}
+.brand span{color:var(--teal)}
+.brand svg{margin-right:9px}
+.links{gap:32px;color:var(--muted);font-size:14px;font-weight:600}
+.links a:first-child{color:var(--teal)}
+.privacy{font-size:13px;color:#086955;gap:7px}
+main{position:relative;isolation:isolate;background:linear-gradient(#e8f8f4,transparent 620px)}
+#waves{position:absolute;top:0;left:0;width:100%;height:480px;z-index:-1;pointer-events:none}
+.wrap{width:min(1032px,92%);margin:auto}
+.hero{text-align:center;padding:30px 0 26px;text-wrap:balance}
+.free-checks{display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;padding:4px 12px;border-radius:99px;color:#006453;border:1px solid #aedfd2;background:#f3fffb;font-size:13px;font-weight:600}
+.free-checks svg{width:16px;height:16px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(38px,4.8vw,64px);line-height:1.1;letter-spacing:-.055em}
+em{font-style:normal;color:var(--teal)}
+p{color:var(--muted)}
+.hero p{font-size:18px;margin:10px auto 0;max-width:650px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.card,#report{background:white;border:1px solid var(--line);border-radius:20px;padding:24px;min-width:0;box-shadow:0 12px 38px #203e3b09,0 2px 5px #203e3b04}
+h2{font-size:20px;letter-spacing:-.65px}
+.pair .icon{color:var(--teal);width:23px;height:23px}
+.row{min-height:34px}
+.link,select{color:var(--teal);font-size:13px}
+.link{display:inline-flex;align-items:center;gap:5px}
+select{max-width:145px;min-width:0;text-align:right}
+textarea,#drop{width:100%;height:208px;border:1px solid var(--line);background:#fbfcfc;margin:18px 0 11px;border-radius:13px}
+textarea{resize:none;font-family:inherit;font-size:15px;line-height:1.65;color:inherit;padding:16px;display:block}
+textarea::placeholder{color:#72848a}
+#drop{display:grid;align-content:center;justify-items:center;gap:6px;border:1.5px dashed #82bfb3;background:#f6fcfa;cursor:pointer;text-align:center}
+#drop:hover,#drop.over{background:#e4faf3;border-color:#008873}
+#pick{background:white;border:1px solid #acd4ca;color:var(--teal);border-radius:9px;padding:8px 20px;margin-top:7px;box-shadow:0 2px 4px #00261f09}
+#pick:hover{background:#e9f9f3}
+.meta,small{font-size:13px;color:var(--muted)}
+.meta{min-height:20px}
+#cvcount,#status{overflow-wrap:anywhere}
+.actions{justify-content:center;gap:22px;margin:26px 0 14px;flex-wrap:wrap}
+#run{color:#fff;background:#007968;padding:16px 40px;justify-content:center;font-size:17px;gap:18px;border-radius:13px;box-shadow:0 5px 14px #00796824}
+#run:hover{background:#005e51}
+#run:disabled{opacity:.55}
+#demo,#reset,#print{display:inline-flex;align-items:center;gap:7px}
+#demo,#print{color:var(--teal)}
+#reset{color:var(--muted)}
+#status{color:#9c391d;text-align:center}
+.note{text-align:center;font-size:13px;padding:4px 0 25px}
+#report{scroll-margin:18px;margin:8px auto 28px}
+.summary{gap:24px;margin:26px 0}
+.ring{position:relative;width:136px;height:136px;flex:none}
+.ring svg{width:100%;transform:rotate(-90deg)}
+#arc{stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .85s ease-out}
+#score{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;letter-spacing:-1.5px}
+h3{font-size:18px;letter-spacing:-.4px;margin-bottom:6px}
+details{border-bottom:1px solid var(--line);padding:14px 0;color:var(--muted);overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+#found summary{color:#006a55}#missing summary{color:#985015}
+.info{padding:42px 0;border-top:1px solid var(--line);margin-top:30px}
+.info h2{font-size:27px;margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.steps b{display:block;color:var(--teal);margin-bottom:9px}
+footer{padding:0 0 32px;text-align:center;color:var(--muted);font-size:14px}
+footer strong{display:block;font-size:17px;letter-spacing:-.5px;color:var(--ink)}
+footer strong span,footer a{color:var(--teal)}
+footer a{display:inline-flex;align-items:center;gap:3px;min-height:44px;font-weight:600;vertical-align:middle}
+footer a:hover,footer a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+footer .icon{width:14px;height:14px}
+footer small{display:block}
+[hidden]{display:none!important}
+@media(max-width:790px){.links{display:none}select{width:112px}.pair{gap:6px}.grid,.steps{grid-template-columns:1fr}.hero{padding:32px 4px 24px}.hero p{font-size:16px}.card,#report{padding:17px}nav{height:64px}.brand{font-size:20px}.privacy{font-size:12px}.grid{gap:14px}textarea,#drop{height:166px;margin:12px 0 8px}.actions{margin-top:16px;gap:14px}#run{width:100%;order:-1}.row{flex-wrap:wrap}h2{font-size:18px}.summary{align-items:flex-start;flex-direction:column;gap:10px}.ring{align-self:center}.info{padding:25px 0}.steps{gap:18px}.meta,small{font-size:12px}#waves{opacity:.5}}
+@media(prefers-reduced-motion:reduce){#arc{transition:none}}
+@media print{header,.hero,.inputs,.actions,button,#status,.note,.info,footer,#waves,#print{display:none!important}#report{box-shadow:none;border:none}body,main{background:white}.grid{grid-template-columns:1fr 1fr}details{break-inside:avoid}}
+#coach{margin:16px 0 26px;padding:20px;background:#f1f9f7;border:1px solid #cfe8e1;border-radius:16px}
+#coach .badge{font-size:11px;letter-spacing:1.25px;font-weight:700;color:#006655;text-transform:uppercase}
+#coach h3{margin:5px 0}
+#coach article{margin-top:14px;padding:15px 16px;border-radius:12px;background:white;border:1px solid #dce9e7;overflow-wrap:anywhere;break-inside:avoid}
+#coach blockquote{margin:9px 0 12px;border-left:3px solid #69bcae;padding-left:12px;color:#375359;font-size:15px}
+#coach p{font-size:15px}
+#coach .question{color:#0b6356;font-weight:600}
+@media(max-width:550px){#coach{padding:12px}#coach article{padding:12px}}
+#evaluation,#editor{margin:26px 0;border-top:1px solid var(--line);padding-top:22px}
+#evaluation p,#editor p,.check p{font-size:14px;margin:6px 0 14px;overflow-wrap:anywhere}
+.check{border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0;break-inside:avoid}
+#checks{margin:15px 0}
+.check b{font-size:13px;color:#526870}
+.check h3{margin:4px 0;color:#056954}
+.check .warn{color:#934915}
+.track{height:7px;border-radius:10px;background:#e4eeeb;margin:8px 0;overflow:hidden}
+.track div{background:#128677;height:100%}
+#groups{margin:14px 0 22px;gap:12px}
+#groups small{display:block;overflow-wrap:anywhere}
+#months{font:inherit;width:100px;padding:8px;border:1px solid #91b4ac;border-radius:8px}
+#editor button{padding:10px 14px;border-radius:9px;border:1px solid #aacfc4;color:#006753;background:white}
+#editor button:disabled{opacity:.45}
+#editor .row{flex-wrap:wrap;justify-content:flex-start}
+#draft{height:245px;resize:vertical}
+#writerStatus{display:block;margin-top:10px}
+@media print{#editor,.adjust{display:none!important}#evaluation{break-before:auto}.check{break-inside:avoid}.summary{break-inside:avoid}}
+#report>.row{flex-wrap:wrap}#copyReport{color:var(--teal)}#report details p{margin-top:8px}@media print{#copyNote,#copyText{display:none}}
+#saveScore{color:white;background:#007968;border-radius:10px;padding:10px 15px}
+dialog{color:var(--ink);background:white;border:none;border-radius:20px;width:min(540px,94vw);padding:26px;max-height:85vh;box-shadow:0 24px 80px #002c3040}
+dialog::backdrop{background:#092e346b}
+#dashboard p,#historyNote{font-size:14px;margin:14px 0;display:block}
+#dashboard .row{flex-wrap:wrap}
+#stats{background:#eaf8f4;padding:17px;border-radius:12px;color:#006552;font-weight:650;margin:16px 0}
+.historyRow{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.historyRow strong{font-size:19px}
+.historyRow .link{color:#9a3523}
+@media(max-width:450px){#dashboard{padding:17px}.historyRow{grid-template-columns:1fr 1fr auto}.historyRow small{grid-row:2;grid-column:1/4}}
+@media print{dialog,#saveScore{display:none!important}}
+.account-actions{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;margin:18px auto 0}
+.signin-note{flex-basis:100%;font-size:13px;color:var(--muted)}
+#homeLogin[hidden]~.signin-note{display:none}
+.google-signin{border-radius:5px;background:white;box-shadow:0 2px 5px #0e343512}
+.google-signin img{display:block;width:198px;height:auto;max-width:100%}
+.google-signin:focus-visible,.google-signin:hover{box-shadow:0 0 0 3px #00796828}
+.google-signin:disabled{cursor:wait;opacity:.65}
+#guestStart{min-height:44px;width:198px;max-width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px;color:white;border-radius:6px;background:#007968}
+#guestStart:hover{background:#006454}
+#guestStart .icon{width:17px;height:17px}
+#resumeInputs{scroll-margin-top:18px}
+@media screen and (min-width:791px) and (max-height:820px){
+ .hero{padding:20px 0 18px}
+ .account-actions{margin-top:14px}
+ #resumeInputs .card{padding-block:17px}
+ #resumeInputs textarea,#drop{height:174px;margin:12px 0 8px}
+ .actions{margin-top:18px}
+ #run{padding-block:12px}
+}
+@media(min-width:791px) and (max-width:930px){#resumeInputs .card{padding:18px}#resumeInputs .pair{gap:6px;font-size:18px}#role{width:112px}}
+@media(max-width:460px){.hero{padding:22px 4px 20px}.account-actions{margin-top:15px}.free-checks{margin-bottom:10px}}
+@media(max-width:395px){nav{height:auto;min-height:64px;padding:8px 3%;flex-wrap:wrap}.brand{font-size:18px}.brand svg{width:30px;margin-right:5px}}
+/* Account dropdown and dialogs */
+#accountBox{position:relative}
+#profileToggle{-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 12px 5px 6px;border-radius:24px;background:white;border:1px solid #c4dbd7;color:#153e3b}
+#profileToggle:hover,#profileToggle:active,#profileToggle[aria-expanded=true]{background:#f4fbf9;border-color:#74b6aa}
+.avatar{flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;width:32px;height:32px;font-size:13px;font-weight:700;color:#fff;background:#006e60}
+#guestAvatar{background:#e4f4f0;color:#006b5d}
+#profileToggle .chevron{width:16px;height:16px}
+#profileToggle[aria-expanded=true] .chevron{transform:rotate(180deg)}
+#accountMenu{position:absolute;right:0;top:calc(100% + 10px);background:white;width:min(288px,91vw);padding:7px;border:1px solid var(--line);border-radius:17px;box-shadow:0 16px 46px #082c3026,0 2px 6px #082c3009;max-height:calc(100vh - 94px);max-height:calc(100dvh - 94px);overflow:auto;overscroll-behavior:contain}
+.menu-summary{background:#ecf8f5;border-radius:11px;padding:13px 14px;margin-bottom:5px}
+.menu-summary strong,.menu-summary small{display:block}
+.menu-summary strong{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-summary small{margin-top:2px;font-size:13px}
+.menu-action{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:46px;padding:10px 13px;border-radius:9px}
+.menu-action .icon{color:#347266}
+.menu-action:hover,.menu-action:focus-visible{background:#edf8f5;color:#006755}
+#accountMenu .google-signin{margin:9px auto 7px;display:block}
+#homeLogout{border-top:1px solid #e7eeee;border-radius:0 0 9px 9px;margin-top:4px}
+#homeLogout,#homeLogout .icon,.logout-link{color:#ac372d}
+#homeLogout:hover,#homeLogout:focus-visible,.logout-link:hover{background:#fff2ef}
+.account-dialog{width:min(430px,92vw);padding:24px}
+.account-dialog h2{font-size:22px}
+.account-dialog p{font-size:14px;line-height:1.55;margin-top:12px}
+.close-account{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;margin:-6px -8px -6px 0}
+.close-account:hover{background:#eef7f4}
+.identity{display:flex;align-items:center;gap:13px;background:#ecf8f5;padding:16px;border-radius:14px;margin:20px 0 14px;overflow-wrap:anywhere}
+.identity .avatar{width:48px;height:48px;font-size:17px}
+.identity strong,.identity small{display:block}
+.identity small{font-size:14px;color:#365956}
+.dialog-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:22px}
+.dialog-actions button,.logout-link{min-height:44px;border-radius:10px;padding:10px 15px}
+#profileHistory,#confirmLogout{background:#007968;color:white}
+#confirmLogout{background:#ac372d}
+#cancelLogout{border:1px solid var(--line)}
+#cancelLogout:hover{background:#f4f9f8}
+#profileHistory:hover,#confirmLogout:hover{filter:brightness(.91)}
+@media(max-width:1100px){.privacy{display:none}}
+@media(max-width:860px){.links{gap:16px}}
+@media(max-width:540px){.account-dialog{padding:18px}.dialog-actions{gap:8px}.dialog-actions button{padding:9px 12px}html{scroll-padding-top:67px}}
+</style>
+<header><nav><a href="#checker" class="brand"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#007968"/><g fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="8.5"/><path d="M22 22l6 6M12 16l3 3 5-6"/></g></svg>Resume<span>Lens</span></a><div class="links"><a href="#checker">Skill checker</a><a href="#how">How it works</a><a href="#faq">FAQs</a></div><span class="privacy"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-5"/></svg>CV stays local</span>
+<div id="accountBox">
+<button id="profileToggle" aria-expanded="false" aria-controls="accountMenu">
+<span id="guestAvatar" class="avatar" aria-hidden="true"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1.5a8 6 0 0 1 16 0V21"/></svg></span>
+<span id="accountInitials" class="avatar" aria-hidden="true" hidden></span>
+Profile <svg class="icon chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+</button>
+<div id="accountMenu" role="group" aria-label="Account options" hidden>
+<div class="menu-summary"><strong id="menuName" dir="auto">Guest session</strong><small id="menuHint">Scores stay in this tab.</small></div>
+<button class="menu-action" id="viewProfile" aria-haspopup="dialog" hidden><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1.5a8 6 0 0 1 16 0V21"/></svg>My Profile</button>
+<button class="menu-action" id="menuHistory" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 16v-3m4 3V8m4 8v-6"/></svg><span id="menuHistoryLabel">Dashboard</span></button>
+<button type="button" class="google-signin" id="menuLogin" hidden><img src="data:image/png;base64,__GOOGLE_BUTTON__" width="198" height="44" alt="Sign in with Google"></button>
+<button class="menu-action" id="homeLogout" hidden aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m0-8h11m-5-5 5 5-5 5"/></svg>Sign out</button>
+</div></div></nav></header>
+<dialog id="profileDialog" class="account-dialog" aria-labelledby="profileTitle">
+<div class="row"><h2 id="profileTitle">My Profile</h2><button class="close-account" id="closeProfile" aria-label="Close profile" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
+<div class="identity">
+<span id="profileInitials" class="avatar" aria-hidden="true"></span>
+<div><strong id="profileName" dir="auto"></strong><small id="profileEmail" dir="auto"></small></div>
+</div>
+<strong>Signed in with Google</strong>
+<p>Your resume and job description stay in this tab. Only scores you choose to save appear in your dashboard.</p>
+<p>Refreshing the page or leaving it idle for 15 minutes ends this session.</p>
+<div class="dialog-actions"><button id="profileLogout" class="logout-link" aria-haspopup="dialog">Sign out</button><button id="profileHistory" aria-haspopup="dialog">My Dashboard</button></div>
+</dialog>
+<dialog id="signOutDialog" class="account-dialog" aria-labelledby="signOutTitle" aria-describedby="signOutText">
+<h2 id="signOutTitle" aria-live="polite">Sign out of ResumeLens?</h2>
+<p id="signOutText">This clears your current review and unsaved edits from this tab. Your saved scores will still be available when you sign in again.</p>
+<div class="dialog-actions"><button id="cancelLogout" autofocus>Cancel</button><button id="confirmLogout">Sign out</button></div>
+</dialog>
+<dialog id="dashboard" aria-labelledby="dashboardTitle">
+<div class="row"><h2 id="dashboardTitle">Score history</h2><button id="closeHistory" class="link">Close ×</button></div>
+<div class="row"><strong id="profile">Guest session</strong><button type="button" class="google-signin" id="login" hidden><img src="data:image/png;base64,__GOOGLE_BUTTON__" width="198" height="44" alt="Sign in with Google"></button><button class="logout-link" id="logout" aria-haspopup="dialog" hidden>Sign out</button></div>
+<p id="privacyNote"></p>
+<div id="stats"></div>
+<button class="link" id="clearScores" hidden>Clear history</button><button class="link" id="refreshHistory" hidden>Refresh history</button>
+<small id="historyNote" role="status"></small><div id="savedRows"></div>
+<p>Different jobs have different requirements. Compare scores for the same job. Scores do not predict hiring decisions.</p>
+</dialog>
+<main id="checker"><svg id="waves" viewBox="0 0 1440 480" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="wrap"><div class="hero">
+<span class="free-checks"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>100% free · Unlimited checks</span>
+<h1>See how your resume <em>fits.</em></h1><p>Compare your resume with a job description and find missing skills.</p>
+<div class="account-actions" id="accountActions" hidden>
+<button id="guestStart" type="button">Continue as Guest<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+<button type="button" class="google-signin" id="homeLogin" hidden><img src="data:image/png;base64,__GOOGLE_BUTTON__" width="198" height="44" alt="Sign in with Google"></button>
+<small class="signin-note">Sign in first if you want to keep scores across visits.</small>
+</div></div>
+<div class="grid inputs" id="resumeInputs"><section class="card">
+<div class="row"><h2 class="pair"><svg class="icon" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5"/></svg><label for="cv">Your resume</label></h2><button id="toggle" class="link">Paste text</button></div>
+<input type="file" id="file" accept=".pdf,.txt,.docx" hidden>
+<div id="drop"><svg width="70" height="60" viewBox="0 0 70 60" aria-hidden="true"><rect x="13" y="7" width="35" height="44" rx="6" fill="#baeadc" transform="rotate(-14 30 30)"/><rect x="22" y="4" width="34" height="45" rx="6" fill="white" stroke="#007968" stroke-width="1.7"/><path d="M29 15h18M29 21h18M29 27h10" stroke="#58ab9b" stroke-width="2.5" stroke-linecap="round"/><circle cx="49" cy="43" r="14" fill="#007968"/><path d="M49 50V36m-6 6 6-6 6 6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Drop your resume here</b><button id="pick">Choose file</button></div>
+<textarea hidden id="cv" placeholder="Paste your resume text here…" spellcheck="false" autocomplete="off"></textarea>
+<div class="meta"><span id="cvcount"></span><span>5 MB max</span></div></section>
+<section class="card"><div class="row"><h2 class="pair"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12q9 5 18 0M12 13v3"/></svg><label for="jd">Job description</label></h2><select id="role" aria-label="Load sample job"><option value="">Sample jobs</option><option>Data Analyst</option><option>BI Analyst</option><option>Data Science Intern</option></select></div>
+<textarea id="jd" placeholder="Paste the job description here, including responsibilities and required skills…" spellcheck="false" autocomplete="off"></textarea>
+<div class="meta"><span id="jdcount"></span><button class="link" id="clearJD">Clear</button></div></section></div>
+<div class="actions"><button id="demo"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9zM20 2v5m-2.5-2.5h5"/></svg>Load example</button><button id="run">Compare skills <span>→</span></button><button id="reset">↺ &nbsp; Clear all</button></div>
+<div id="status" role="alert"></div><p class="note">Your CV stays in this browser. Unsaved work clears after 15 minutes of inactivity.</p>
+<section id="report" hidden><div class="row"><h2>Keyword coverage</h2><button id="saveScore" hidden>Save score in tab</button><button id="copyReport">Copy report</button><button id="print">Print / Save PDF</button></div>
+<small role="status" id="copyNote"></small><textarea id="copyText" hidden readonly aria-label="Report text"></textarea><div class="summary"><div class="ring"><svg viewBox="0 0 120 120" fill="none" stroke-width="10"><circle cx="60" cy="60" r="53" stroke="#e8f2f1"/><circle id="arc" cx="60" cy="60" r="53" stroke="#007968" pathLength="100" stroke-linecap="round"/></svg><strong id="score"></strong></div><div><h3 id="total"></h3><p id="tip"></p></div></div>
+<section id="evaluation">
+<h2>ATS keyword breakdown</h2><p>Each detected term counts once. Power BI / Tableau counts as one choice. Advanced Excel requires explicit wording. Check soft skills against project examples. This is a keyword check, not an employer’s ATS rating.</p>
+<div class="grid" id="groups"></div>
+<h2>Eligibility review</h2>
+<p id="decision" aria-live="polite"></p>
+<div id="checks" class="grid"></div>
+<div class="adjust"><label for="months">Relevant work experience in months &nbsp;</label><input id="months" type="number" min="0" max="720" step="1" placeholder="e.g. 6"><p>Optional. Count internships only if the employer accepts them. Confirm subjects, dates, location and other requirements yourself.</p></div>
+</section><section id="coach" aria-label="Resume improvement suggestions"></section><div class="grid"><div id="found"></div><div id="missing"></div></div><br><small>Open a skill to inspect its context. Each detected term counts once, including optional skills. This score cannot predict shortlisting.</small>
+<section id="editor"><h2>Tailor your resume</h2>
+<p>Review these suggested sections before using them. The local editor ranks relevant CV lines and simplifies wording. Check all facts and keep each bullet under its original role.</p>
+<div class="row"><button id="short">Tailored sections</button><button id="full">Edit full resume</button><button id="ai" hidden>Rewrite draft with on-device AI</button></div>
+<label for="draft" class="label" id="draftLabel">Suggested sections</label><textarea id="draft" spellcheck="false" autocomplete="off"></textarea>
+<div class="row"><button id="copy">Copy draft</button><button id="save">Download TXT</button></div>
+<small id="writerStatus" role="status"></small></section></section>
+<section class="info" id="how"><h2>How it works</h2><div class="steps"><div><b>01 &nbsp; Add your resume</b><p>Upload a text-based PDF, DOCX or TXT file. Review the extracted text before comparing.</p></div><div><b>02 &nbsp; Add a job post</b><p>Paste the requirements and responsibilities. You can also try a sample role.</p></div><div><b>03 &nbsp; Check the evidence</b><p>Open each term to see where it appeared. Add a project example only if you used that skill.</p></div></div></section>
+<section class="info" id="faq"><h2>Frequently asked questions</h2>
+<details><summary>Is everything free?</summary>Yes. You can check as many job posts as you like, review skill gaps, edit your resume, save PDF reports and download text drafts without signing up. Score history is free too.</details>
+<details><summary>Can I keep my scores?</summary>As a guest, you can save up to 50 recent scores in this tab. They disappear when you reload, choose Clear all or leave the tab idle for 15 minutes.<!--accounts-only--> To keep scores across visits, sign in before you start and choose Save score to account after each check. You can find saved scores under Profile → My Dashboard.<!--end-accounts--></details>
+<details><summary>Does ResumeLens store my CV?</summary>Files are read locally. The checker does not send your resume to a server. Use Clear all after reviewing.<!--accounts-only--> Sign out on shared devices.<!--end-accounts--> Downloads, prints and clipboard copies remain on your device.<!--accounts-only--> Open Profile and choose My Dashboard to delete saved scores. To leave this session, choose Profile and then Sign out.<!--end-accounts--></details>
+<details><summary>How is coverage calculated?</summary>We divide the number of matched terms by the number of distinct terms detected in the job post. This English keyword checker uses a limited vocabulary and common aliases. It can miss context, experience and education requirements.</details>
+<details><summary>How do related skill suggestions work?</summary>A small model compares your wording with 36 example phrases for 12 analytics skills using weighted word similarity. It may miss a paraphrase or misinterpret a mention. Suggestions never increase your keyword coverage. Review the evidence before editing your CV.</details>
+<details><summary>How does the resume editor work?</summary>The default editor uses local evidence ranking and wording rules. It does not change your uploaded file. The optional AI button appears only if your browser already provides an available local language model. Review generated text for omissions and errors. The PDF contains the analysis, while the text download contains your current draft.</details>
+<details><summary>Why did my file fail to load?</summary>Choose a file under 5 MB. PDFs must contain selectable text and have at most 15 pages. For scanned or complex layouts, paste text instead.</details></section>
+<footer id="credits">
+<strong>Resume<span>Lens</span> AI</strong>
+<div>Built with <span role="img" aria-label="love">❤️</span> by <a href="https://github.com/the-irritater" target="_blank" rel="noopener noreferrer" aria-label="@the-irritater on GitHub (opens in a new tab)">@the-irritater<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+<small>© 2026 ResumeLens AI · Free for everyone</small>
+</footer></div></main>
+<!--scripts-->
+</html>

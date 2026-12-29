@@ -1,6 +1,6 @@
 # ResumeLens AI • Beta 0.1
 
-A local skill checker for students comparing an English CV with one job description. Open **dist/index.html** in a current Chromium browser. Choose **Load example**, then **Compare skills**. Expand a skill to see its context. Use **Print / Save PDF** to keep a report. Expanded evidence can include personal text. Close it before sharing.
+[Try the free ResumeLens AI resume checker](https://resumelens-ai-gj03.onrender.com/). Compare an English resume with a job description, check keyword coverage and review skill gaps without signing up. Choose **Load example**, then **Compare skills**. Expand a skill to see its context. Use **Print / Save PDF** to keep a report. Expanded evidence can include personal text. Close it before sharing.
 
 ## Quick start
 
@@ -27,7 +27,7 @@ npm run build
 
 The web matcher in web/matcher.mjs checks a curated vocabulary with aliases, boundaries and simple context rules. Coverage is the percentage of distinct recognised JD skills also detected in the CV. We count alternatives and preferred skills individually. Requirements outside the vocabulary are ignored. The result is unsuitable for applicant screening, eligibility decisions or predicting selection. Inspect the context before editing a CV.
 
-The page processes text locally, with no backend, analytics or application storage. File support covers text PDFs up to 15 pages, ordinary DOCX and TXT up to 5 MB. No OCR. Review extracted text, particularly multi-column PDFs. Use trusted files. Browser extensions, browser restore features and printed files are outside the app's control. PDF.js and fflate notices are embedded in the build.
+Resume and job description text stay in the browser. The offline build has no accounts. On the hosted site, optional Google sign-in can keep a history of scores. When you choose to save, the checker submits only matched and total skill counts. The database associates these counts with your account and a timestamp. [Account and privacy details](docs/accounts.md). File support covers text PDFs up to 15 pages, ordinary DOCX and TXT up to 5 MB. No OCR. Review extracted text, particularly multi-column PDFs. Use trusted files. Browser extensions, browser restore features and printed files are outside the app's control. PDF.js and fflate notices are embedded in the build.
 
 ## Separate Python experiments
 
@@ -45,4 +45,6 @@ The Python baseline and candidate derive from the-irritater/ai-resume-builder. T
 
 ## Release
 
-Read docs/Testing.md and docs/Beta.md. For a static preview, serve only dist/ as the web root. For local testing use python -m http.server 8000 --bind 127.0.0.1 --directory dist. Check the workflow result before sharing. No public deployment, paid feature, account system or email integration is configured.
+Read docs/Testing.md and docs/Beta.md. For a static preview, serve only dist/ as the web root. For local testing use python -m http.server 8000 --bind 127.0.0.1 --directory dist. Check the workflow result before sharing.
+
+Render builds the current web UI with `npm run build` and publishes `dist/`. Use `RENDER=true npm run build` to reproduce the hosted guest build locally. The production build generates a canonical homepage, site metadata, `robots.txt` and `sitemap.xml`. Pull request previews use `noindex` and omit the sitemap. Keep the canonical URL in `web/site.mjs` in sync with the public URL and the Google sign-in redirects.
