@@ -4,7 +4,9 @@ async function startDashboard(config){
  let scores=[],user=null,client=null,active=true,pending=false,timer,loaded=false
  const fields='id,matched,total,saved_at'
  const authEnabled=config&&location.origin===config.origin
- const signInButtons=[ui('homeLogin'),ui('login')]
+ const signInButtons=[ui('homeLogin'),ui('login'),ui('menuLogin')]
+ const profileMenu=setupProfileMenu(ui)
+ const signOutDialog=ui('signOutDialog')
  let loginReady=false
  ui('guestStart').onclick=()=>{
   ui('resumeInputs').scrollIntoView({block:'start'})
@@ -18,7 +20,7 @@ async function startDashboard(config){
   ui('refreshHistory').hidden=!user
   ui('profile').textContent=user?'Signed in with Google':'Guest session'
   for(const button of signInButtons)button.hidden=!active||!authEnabled||!loginReady||!!user
-  ui('logout').hidden=ui('homeLogout').hidden=!user
+  ui('logout').hidden=!user
   ui('accountActions').hidden=!!user
   ui('openHistory').textContent=user?'My Dashboard':'Dashboard'
   ui('privacyNote').textContent=user?'Save score sends only two counts to your account. The database adds your account ID, a record ID and the time. Refresh signs you out. Saved scores remain until deleted.':localNote+(authEnabled?' Sign in before entering a resume. Google and Supabase process account details.':' Google sign-in is not enabled on this build.')
@@ -36,9 +38,15 @@ async function startDashboard(config){
    remove.onclick=()=>removeOne(row)
   }
  }
- function show(){if(!pane.open)pane.showModal()}
+ function show(){
+  if(!active)return
+  profileMenu.close(true)
+  ui('profileDialog').close()
+  if(!pane.open)pane.showModal()
+ }
  function flush(){
   active=false;user=null;scores=[];clearTimeout(timer)
+  profileMenu.setAccount(null)
   ui('reset').click();ui('tip').textContent=ui('total').textContent=ui('score').textContent=''
   ui('months').oninput=null
   notice.textContent=''
@@ -63,7 +71,7 @@ async function startDashboard(config){
  window.addEventListener('pagehide',flush)
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
  clock()
- ui('openHistory').onclick=show
+ ui('openHistory').onclick=ui('menuHistory').onclick=ui('profileHistory').onclick=show
  ui('closeHistory').onclick=()=>pane.close()
  ui('reset').addEventListener('click',()=>{if(!user){scores=[];notice.textContent='';render()}})
  async function action(work,signIn=false){
@@ -143,6 +151,7 @@ async function startDashboard(config){
   }})
   function signIn(){
    if(!loginReady||user)return
+   profileMenu.close(true)
    return action(async()=>{
     if((cv.value||jd.value||scores.length)&&!confirm('Signing in clears this tab’s inputs and guest scores. Continue?')){notice.textContent='';return}
     tab.setItem(flowKey,key)
@@ -154,11 +163,34 @@ async function startDashboard(config){
    },true)
   }
   for(const button of signInButtons)button.onclick=signIn
-  ui('homeLogout').onclick=ui('logout').onclick=async()=>{
-   if(!confirm('Sign out and clear the current review?'))return
+  function requestSignOut(){
+   if(!active||!user||signOutDialog.open)return
+   profileMenu.close(true)
+   signOutDialog.showModal()
+  }
+  for(const id of ['homeLogout','profileLogout','logout'])ui(id).onclick=requestSignOut
+  ui('cancelLogout').onclick=()=>signOutDialog.close()
+  signOutDialog.oncancel=event=>{if(!active)event.preventDefault()}
+  ui('confirmLogout').onclick=async()=>{
+   if(!active||!user||!signOutDialog.open)return
+   ui('cancelLogout').hidden=ui('confirmLogout').hidden=true
+   ui('signOutTitle').textContent='Signing out…'
+   ui('signOutText').textContent=''
    flush()
-   try{await Promise.race([client.auth.signOut({scope:'local'}),new Promise(resolve=>setTimeout(resolve,3000))])}
-   finally{memory.clear();location.replace('/')}
+   let revoked=false
+   try{
+    const result=await Promise.race([client.auth.signOut({scope:'local'}),new Promise(resolve=>setTimeout(resolve,3000))])
+    revoked=!!result&&!result.error
+   }catch{
+    // Never retain the local review or account when the network is unavailable.
+   }finally{memory.clear()}
+   if(revoked){location.replace('/');return}
+   ui('signOutTitle').textContent='This tab has been cleared'
+   ui('signOutText').textContent='We could not confirm sign-out with the server. Close this tab if you are using a shared device.'
+   const back=ui('cancelLogout')
+   back.textContent='Back to ResumeLens'
+   back.onclick=()=>location.replace('/')
+   back.hidden=false;back.focus()
   }
   if(callback){
    tab.removeItem(flowKey)
@@ -166,11 +198,15 @@ async function startDashboard(config){
    const result=await client.auth.exchangeCodeForSession(params.get('code')).finally(()=>cleanFlow(key))
    if(result.error)throw result.error
    const {data,error}=await client.auth.getUser()
-   if(error||data.user?.app_metadata?.provider!=='google')throw Error('Unable to confirm user')
+   if(error||!data.user?.id||data.user.app_metadata?.provider!=='google')throw Error('Unable to confirm user')
    if(!active)return
    ui('reset').click()
-   user=data.user.id;scores=[];ui('refreshHistory').hidden=false;render();show()
+   user=data.user.id;scores=[]
+   profileMenu.setAccount(data.user)
+   render()
+   ui('profileToggle').focus()
    await action(load)
+   if(!active)return
   }
   loginReady=true;loaded=true;render()
  }catch{

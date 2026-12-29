@@ -11,7 +11,8 @@ button:hover,a:hover,select:hover{color:var(--teal)}
 :focus-visible{outline:3px solid #27b59e;outline-offset:3px}
 svg{vertical-align:middle;flex:none}
 .icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-header{background:#fff;border-bottom:1px solid var(--line)}
+html{scroll-padding-top:80px}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
 nav,.row,.pair,.links,.brand,.actions,#run,.privacy,.summary,.meta{display:flex;align-items:center;gap:10px}
 nav,.row,.meta{justify-content:space-between}
 nav{max-width:1200px;padding:0 5%;margin:auto;height:76px}
@@ -104,8 +105,8 @@ footer{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
 @media print{#editor,.adjust{display:none!important}#evaluation{break-before:auto}.check{break-inside:avoid}.summary{break-inside:avoid}}
 #report>.row{flex-wrap:wrap}#copyReport{color:var(--teal)}#report details p{margin-top:8px}@media print{#copyNote,#copyText{display:none}}
 #openHistory,#saveScore{color:white;background:#007968;border-radius:10px;padding:10px 15px}
-#dashboard{color:var(--ink);background:white;border:none;border-radius:20px;width:min(540px,94vw);padding:26px;max-height:85vh;box-shadow:0 24px 80px #002c3040}
-#dashboard::backdrop{background:#092e346b}
+dialog{color:var(--ink);background:white;border:none;border-radius:20px;width:min(540px,94vw);padding:26px;max-height:85vh;box-shadow:0 24px 80px #002c3040}
+dialog::backdrop{background:#092e346b}
 #dashboard p,#historyNote{font-size:14px;margin:14px 0;display:block}
 #dashboard .row{flex-wrap:wrap}
 #stats{background:#eaf8f4;padding:17px;border-radius:12px;color:#006552;font-weight:650;margin:16px 0}
@@ -114,26 +115,98 @@ footer{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
 .historyRow .link{color:#9a3523}
 @media(max-width:900px){.privacy{display:none}}
 @media(max-width:450px){#dashboard{padding:17px}.historyRow{grid-template-columns:1fr 1fr auto}.historyRow small{grid-row:2;grid-column:1/4}}
-@media print{#dashboard,#saveScore,#openHistory{display:none!important}}
+@media print{dialog,#saveScore,#openHistory{display:none!important}}
 .account-nav,.account-actions{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
 .account-actions{margin:22px auto 0}
 .google-signin{border-radius:5px;background:white;box-shadow:0 2px 5px #0e343512}
 .google-signin img{display:block;width:198px;height:auto;max-width:100%}
 .google-signin:focus-visible,.google-signin:hover{box-shadow:0 0 0 3px #00796828}
 .google-signin:disabled{cursor:wait;opacity:.65}
-#guestStart,#homeLogout{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:10px;color:#006454}
+#guestStart{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:10px;color:#006454}
 #guestStart{border:1px solid #83beb4;border-radius:6px;padding:0 18px;background:#ffffff80}
-#guestStart:hover,#homeLogout:hover{background:#dcf6f0}
+#guestStart:hover{background:#dcf6f0}
 #guestStart .icon{width:17px;height:17px}
 #resumeInputs{scroll-margin-top:18px}
 @media(min-width:791px) and (max-width:930px){#resumeInputs .card{padding:18px}#resumeInputs .pair{gap:6px;font-size:18px}#role{width:112px}}
 @media(max-width:430px){.account-actions{flex-direction:column;gap:10px;margin-top:18px}#guestStart{width:198px;max-width:100%}}
 @media(max-width:395px){nav{height:auto;min-height:64px;padding:8px 3%;flex-wrap:wrap}.account-nav{gap:10px;margin-left:auto}#openHistory{padding:10px;font-size:13px}.brand{font-size:18px}.brand svg{width:30px;margin-right:5px}}
+/* Account dropdown and dialogs */
+.account-nav{gap:12px}
+#openHistory{min-height:44px}
+#accountBox{position:relative}
+#profileToggle{-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 12px 5px 6px;border-radius:24px;background:white;border:1px solid #c4dbd7;color:#153e3b}
+#profileToggle:hover,#profileToggle:active,#profileToggle[aria-expanded=true]{background:#f4fbf9;border-color:#74b6aa}
+.avatar{flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;width:32px;height:32px;font-size:13px;font-weight:700;color:#fff;background:#006e60}
+#guestAvatar{background:#e4f4f0;color:#006b5d}
+#profileToggle .chevron{width:16px;height:16px}
+#profileToggle[aria-expanded=true] .chevron{transform:rotate(180deg)}
+#accountMenu{position:absolute;right:0;top:calc(100% + 10px);background:white;width:min(288px,91vw);padding:7px;border:1px solid var(--line);border-radius:17px;box-shadow:0 16px 46px #082c3026,0 2px 6px #082c3009;max-height:calc(100vh - 94px);max-height:calc(100dvh - 94px);overflow:auto;overscroll-behavior:contain}
+.menu-summary{background:#ecf8f5;border-radius:11px;padding:13px 14px;margin-bottom:5px}
+.menu-summary strong,.menu-summary small{display:block}
+.menu-summary strong{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-summary small{margin-top:2px;font-size:13px}
+.menu-action{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:46px;padding:10px 13px;border-radius:9px}
+.menu-action .icon{color:#347266}
+.menu-action:hover,.menu-action:focus-visible{background:#edf8f5;color:#006755}
+#accountMenu .google-signin{margin:9px auto 7px;display:block}
+#homeLogout{border-top:1px solid #e7eeee;border-radius:0 0 9px 9px;margin-top:4px}
+#homeLogout,#homeLogout .icon,.logout-link{color:#ac372d}
+#homeLogout:hover,#homeLogout:focus-visible,.logout-link:hover{background:#fff2ef}
+.account-dialog{width:min(430px,92vw);padding:24px}
+.account-dialog h2{font-size:22px}
+.account-dialog p{font-size:14px;line-height:1.55;margin-top:12px}
+.close-account{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;margin:-6px -8px -6px 0}
+.close-account:hover{background:#eef7f4}
+.identity{display:flex;align-items:center;gap:13px;background:#ecf8f5;padding:16px;border-radius:14px;margin:20px 0 14px;overflow-wrap:anywhere}
+.identity .avatar{width:48px;height:48px;font-size:17px}
+.identity strong,.identity small{display:block}
+.identity small{font-size:14px;color:#365956}
+.dialog-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:22px}
+.dialog-actions button,.logout-link{min-height:44px;border-radius:10px;padding:10px 15px}
+#profileHistory,#confirmLogout{background:#007968;color:white}
+#confirmLogout{background:#ac372d}
+#cancelLogout{border:1px solid var(--line)}
+#cancelLogout:hover{background:#f4f9f8}
+#profileHistory:hover,#confirmLogout:hover{filter:brightness(.91)}
+@media(max-width:1100px){.privacy{display:none}}
+@media(max-width:860px){.links{gap:16px}}
+@media(max-width:540px){#openHistory{display:none}.account-dialog{padding:18px}.dialog-actions{gap:8px}.dialog-actions button{padding:9px 12px}html{scroll-padding-top:67px}}
 </style>
-<header><nav><a href="#checker" class="brand"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#007968"/><g fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="8.5"/><path d="M22 22l6 6M12 16l3 3 5-6"/></g></svg>Resume<span>Lens</span></a><div class="links"><a href="#checker">Skill checker</a><a href="#how">How it works</a><a href="#faq">FAQs</a></div><span class="privacy"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-5"/></svg>CV stays local</span><div class="account-nav"><button id="openHistory">Dashboard</button><button id="homeLogout" hidden>Sign out</button></div></nav></header>
+<header><nav><a href="#checker" class="brand"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#007968"/><g fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="8.5"/><path d="M22 22l6 6M12 16l3 3 5-6"/></g></svg>Resume<span>Lens</span></a><div class="links"><a href="#checker">Skill checker</a><a href="#how">How it works</a><a href="#faq">FAQs</a></div><span class="privacy"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-5"/></svg>CV stays local</span>
+<div class="account-nav">
+<button id="openHistory" aria-haspopup="dialog">Dashboard</button>
+<div id="accountBox">
+<button id="profileToggle" aria-expanded="false" aria-controls="accountMenu">
+<span id="guestAvatar" class="avatar" aria-hidden="true"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1.5a8 6 0 0 1 16 0V21"/></svg></span>
+<span id="accountInitials" class="avatar" aria-hidden="true" hidden></span>
+Profile <svg class="icon chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+</button>
+<div id="accountMenu" role="group" aria-label="Account options" hidden>
+<div class="menu-summary"><strong id="menuName" dir="auto">Guest session</strong><small id="menuHint">Scores stay in this tab.</small></div>
+<button class="menu-action" id="viewProfile" aria-haspopup="dialog" hidden><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1.5a8 6 0 0 1 16 0V21"/></svg>My Profile</button>
+<button class="menu-action" id="menuHistory" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 16v-3m4 3V8m4 8v-6"/></svg><span id="menuHistoryLabel">Dashboard</span></button>
+<button type="button" class="google-signin" id="menuLogin" hidden><img src="data:image/png;base64,__GOOGLE_BUTTON__" width="198" height="44" alt="Sign in with Google"></button>
+<button class="menu-action" id="homeLogout" hidden aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m0-8h11m-5-5 5 5-5 5"/></svg>Sign out</button>
+</div></div></div></nav></header>
+<dialog id="profileDialog" class="account-dialog" aria-labelledby="profileTitle">
+<div class="row"><h2 id="profileTitle">My Profile</h2><button class="close-account" id="closeProfile" aria-label="Close profile" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
+<div class="identity">
+<span id="profileInitials" class="avatar" aria-hidden="true"></span>
+<div><strong id="profileName" dir="auto"></strong><small id="profileEmail" dir="auto"></small></div>
+</div>
+<strong>Signed in with Google</strong>
+<p>Your resume and job description stay in this tab. Only scores you choose to save appear in your dashboard.</p>
+<p>Refreshing the page or leaving it idle for 15 minutes ends this session.</p>
+<div class="dialog-actions"><button id="profileLogout" class="logout-link" aria-haspopup="dialog">Sign out</button><button id="profileHistory" aria-haspopup="dialog">My Dashboard</button></div>
+</dialog>
+<dialog id="signOutDialog" class="account-dialog" aria-labelledby="signOutTitle" aria-describedby="signOutText">
+<h2 id="signOutTitle" aria-live="polite">Sign out of ResumeLens?</h2>
+<p id="signOutText">This clears your current review and unsaved edits from this tab. Your saved scores will still be available when you sign in again.</p>
+<div class="dialog-actions"><button id="cancelLogout" autofocus>Cancel</button><button id="confirmLogout">Sign out</button></div>
+</dialog>
 <dialog id="dashboard" aria-labelledby="dashboardTitle">
 <div class="row"><h2 id="dashboardTitle">Score history</h2><button id="closeHistory" class="link">Close ×</button></div>
-<div class="row"><strong id="profile">Guest session</strong><button type="button" class="google-signin" id="login" hidden><img src="data:image/png;base64,__GOOGLE_BUTTON__" width="198" height="44" alt="Sign in with Google"></button><button class="link" id="logout" hidden>Sign out</button></div>
+<div class="row"><strong id="profile">Guest session</strong><button type="button" class="google-signin" id="login" hidden><img src="data:image/png;base64,__GOOGLE_BUTTON__" width="198" height="44" alt="Sign in with Google"></button><button class="logout-link" id="logout" aria-haspopup="dialog" hidden>Sign out</button></div>
 <p id="privacyNote"></p>
 <div id="stats"></div>
 <button class="link" id="clearScores" hidden>Clear history</button><button class="link" id="refreshHistory" hidden>Refresh history</button>
@@ -175,7 +248,7 @@ footer{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
 <small id="writerStatus" role="status"></small></section></section>
 <section class="info" id="how"><h2>How it works</h2><div class="steps"><div><b>01 &nbsp; Add your resume</b><p>Upload a text-based PDF, DOCX or TXT file. Review the extracted text before comparing.</p></div><div><b>02 &nbsp; Add a job post</b><p>Paste the requirements and responsibilities. You can also try a sample role.</p></div><div><b>03 &nbsp; Check the evidence</b><p>Open each term to see where it appeared. Add a project example only if you used that skill.</p></div></div></section>
 <section class="info" id="faq"><h2>Frequently asked questions</h2>
-<details><summary>Does ResumeLens store my CV?</summary>Files are read locally. The checker does not send your resume to a server. Use Clear all after reviewing. Sign out on shared devices. Downloads, prints and clipboard copies remain on your device. Account scores are deleted separately in Dashboard.</details>
+<details><summary>Does ResumeLens store my CV?</summary>Files are read locally. The checker does not send your resume to a server. Use Clear all after reviewing. Sign out on shared devices. Downloads, prints and clipboard copies remain on your device. Open Profile and choose My Dashboard to delete saved scores. To leave this session, choose Profile and then Sign out.</details>
 <details><summary>How is coverage calculated?</summary>We divide the number of matched terms by the number of distinct terms detected in the job post. This English keyword checker uses a limited vocabulary and common aliases. It can miss context, experience and education requirements.</details>
 <details><summary>How do related skill suggestions work?</summary>A small model compares your wording with 36 example phrases for 12 analytics skills using weighted word similarity. It may miss a paraphrase or misinterpret a mention. Suggestions never increase your keyword coverage. Review the evidence before editing your CV.</details>
 <details><summary>How does the resume editor work?</summary>The default editor uses local evidence ranking and wording rules. It does not change your uploaded file. The optional AI button appears only if your browser already provides an available local language model. Review generated text for omissions and errors. The PDF contains the analysis, while the text download contains your current draft.</details>

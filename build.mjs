@@ -21,7 +21,7 @@ if(enabled){
  if(!/^sb_publishable_[a-zA-Z0-9_-]{20,}$/.test(key))throw Error('RL_PUBLISHABLE_KEY must be a publishable key only (sb_publishable_)')
 }
 const config=enabled?{url,key,origin}:null
-const modules=['matcher.mjs','evidence.mjs','review.mjs','history.mjs','app.js',...(enabled?['storage.mjs','accounts.js']:['dashboard.js'])]
+const modules=['matcher.mjs','evidence.mjs','review.mjs','history.mjs','app.js',...(enabled?['storage.mjs','profile.mjs','accounts.js']:['dashboard.js'])]
 const parts=[txt('node_modules/fflate/umd/index.js')]
 if(enabled)parts.push(txt('node_modules/@supabase/supabase-js/dist/umd/supabase.js'))
 parts.push('const pdfSource='+blob('pdf')+',workerSource='+blob('pdf.worker'))

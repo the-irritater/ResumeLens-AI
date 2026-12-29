@@ -8,3 +8,9 @@ The default build remains guest-only. Keep the live site on the guest release un
 4. Test sign-in, sign-out, deletion, idle clearing and cross-account isolation with test data. Verify only matched and total are posted to resume_scores. Check the network log for unintended data and review provider settings before rollout.
 
 Google and Supabase process account identity and connection metadata. The score table stores an owner ID, row ID, counts and timestamp. Users can delete individual records. Only the newest 50 are displayed. Older records remain until deleted. Clearing the review does not delete cloud history. Refresh drops the local session. Use Sign out to request server-side session revocation. Browser downloads and clipboard contents are outside the app.
+
+## Profile and sign-out checks
+
+Open **Profile** in the header. Guests can reach the dashboard and, when available, Google sign-in. Signed-in users can open **My Profile**, **My Dashboard** or **Sign out**. The initials and name use the current account's display fields. Only the profile dialog shows the email address. These fields do not determine access or get copied into the score table.
+
+Check both a narrow and a wide window. Use Tab and the arrow keys, Escape and an outside click to check dismissal. Cancel sign-out with an unsaved example loaded and verify the review is intact. Confirm sign-out from the menu, profile or dashboard. Check that the review, identity and scores disappear from this tab, that another session stays signed in, and that previously saved scores return on the next login. A failed or timed-out server response should clear this tab and display a warning.
