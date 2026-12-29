@@ -4,6 +4,19 @@ async function startDashboard(config){
  let scores=[],user=null,client=null,active=true,pending=false,timer,loaded=false
  const fields='id,matched,total,saved_at'
  const authEnabled=config&&location.origin===config.origin
+ const hero=document.querySelector('.hero')
+ const homeLogin=document.createElement('button')
+ homeLogin.type='button';homeLogin.textContent='Sign in with Google';homeLogin.className='link';homeLogin.hidden=true
+ const homeLogout=document.createElement('button')
+ homeLogout.type='button';homeLogout.textContent='Sign out';homeLogout.className='link';homeLogout.hidden=true
+ const guest=document.createElement('a')
+ guest.href='#checker';guest.textContent='Continue as Guest';guest.hidden=true
+ const homeActions=document.createElement('p')
+ homeActions.append(homeLogin,document.createTextNode(' '),homeLogout,document.createTextNode(' '),guest)
+ hero.append(homeActions)
+ let loginReady=false
+ homeLogin.onclick=()=>{show();ui('login').click()}
+ homeLogout.onclick=()=>ui('logout').click()
  const localNote='Guest scores stay in this tab until reload, Clear all or 15 minutes of inactivity.'
  const pct=s=>Math.round(s.matched*100/s.total)
  function render(){
@@ -12,6 +25,10 @@ async function startDashboard(config){
   ui('profile').textContent=user?'Signed in with Google':'Guest session'
   ui('login').hidden=!authEnabled||!!user
   ui('logout').hidden=!user
+  homeLogin.hidden=!loginReady||!authEnabled||!!user
+  homeLogout.hidden=!user
+  guest.hidden=!!user
+  ui('openHistory').textContent=user?'My Dashboard':'Dashboard'
   ui('privacyNote').textContent=user?'Save score sends only two counts to your account. The database adds your account ID, a record ID and the time. Refresh signs you out. Saved scores remain until deleted.':localNote+(authEnabled?' Sign in before entering a resume. Google and Supabase process account details.':' Google sign-in is not enabled on this build.')
   saveButton.textContent=user?'Save score to account':'Save score in tab'
   const box=ui('savedRows')
@@ -151,9 +168,9 @@ async function startDashboard(config){
    user=data.user.id;scores=[];ui('refreshHistory').hidden=false;render();show()
    await action(load)
   }
-  loaded=true
+  loginReady=true;loaded=true;render()
  }catch{
   notice.textContent='Sign-in unavailable. No account history is shown. Reload to try again.'
-  ui('login').hidden=true;loaded=true;show()
+  loginReady=false;homeLogin.hidden=true;ui('login').hidden=true;loaded=true;show()
  }
 }
